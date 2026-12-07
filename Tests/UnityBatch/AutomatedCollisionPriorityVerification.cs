@@ -462,7 +462,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         {
             SnakeSelfCollision self = player.GetComponent<SnakeSelfCollision>(); // 실제 자기 충돌 처리기
             self.enabled = false; // 시험 배치 중 자기 충돌 차단
-            while (body.CurrentBodyCount < 20) // 실제 절대 상한까지 성장
+            while (body.CurrentBodyCount < 10) // 실제 절대 상한까지 성장
             {
                 if (!Check(body.TryGainBodyFromLevelUp(), "Could not grow to twenty bodies.")) // 실제 성장 성공 확인
                 {
@@ -485,12 +485,12 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 
         private IEnumerator LongBodySelfAndObstacle() // 긴 몸통 자기 충돌과 장애물 동시 접촉
         {
-            body.BodySegments[19].transform.position = player.transform.position; // 스무 번째 몸통과 머리 접촉
+            body.BodySegments[9].transform.position = player.transform.position; // 열 번째 몸통과 머리 접촉
             SpawnHazard(SnakeContactHazardType.Obstacle, true); // 같은 스텝 장애물 접촉
             Physics2D.SyncTransforms(); // 실제 충돌체 위치 반영
             yield return new WaitForFixedUpdate(); // 실제 물리 접촉 대기
             yield return null; // 실제 충돌 결과 대기
-            Check(body.CurrentBodyCount == 20 && health.CurrentHealth == 75 && invulnerability.IsInvulnerable, $"Long body self collision mismatch: body={body.CurrentBodyCount}, hp={health.CurrentHealth}."); // 긴 몸통 보존과 단일 체력 피해 확인
+            Check(body.CurrentBodyCount == 10 && health.CurrentHealth == 75 && invulnerability.IsInvulnerable, $"Long body self collision mismatch: body={body.CurrentBodyCount}, hp={health.CurrentHealth}."); // 긴 몸통 보존과 단일 체력 피해 확인
         }
 
         private IEnumerator LongBodySurrounded() // 여러 적의 동시 접촉
@@ -529,7 +529,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             player.enabled = true; // 실제 자동 전진 시작
             yield return new WaitForSeconds(0.4f); // 실제 통로 이동 대기
             player.enabled = false; // 접촉 시험 전 이동 중단
-            if (!Check(player.transform.position.y - start.y > 0.5f && body.CurrentBodyCount == 20 && health.CurrentHealth == 100, $"Narrow passage mismatch: moved={player.transform.position.y - start.y}, body={body.CurrentBodyCount}, hp={health.CurrentHealth}.")) // 직진과 무피해 확인
+            if (!Check(player.transform.position.y - start.y > 0.5f && body.CurrentBodyCount == 10 && health.CurrentHealth == 100, $"Narrow passage mismatch: moved={player.transform.position.y - start.y}, body={body.CurrentBodyCount}, hp={health.CurrentHealth}.")) // 직진과 무피해 확인
             {
                 yield break; // 통로 실패 시 중단
             }
@@ -537,7 +537,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             Physics2D.SyncTransforms(); // 실제 접촉 위치 반영
             yield return new WaitForFixedUpdate(); // 실제 장애물 접촉 대기
             yield return null; // 실제 피해 처리 대기
-            if (!Check(body.CurrentBodyCount == 20 && health.CurrentHealth == 75 && invulnerability.IsInvulnerable, $"Corridor wall contact mismatch: body={body.CurrentBodyCount}, hp={health.CurrentHealth}.")) // 벽 피해와 무적 확인
+            if (!Check(body.CurrentBodyCount == 10 && health.CurrentHealth == 75 && invulnerability.IsInvulnerable, $"Corridor wall contact mismatch: body={body.CurrentBodyCount}, hp={health.CurrentHealth}.")) // 벽 피해와 무적 확인
             {
                 yield break; // 접촉 실패 시 중단
             }
@@ -545,7 +545,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             Physics2D.SyncTransforms(); // 추가 적 위치 반영
             yield return new WaitForFixedUpdate(); // 실제 적 접촉 대기
             yield return null; // 실제 후속 처리 대기
-            if (!Check(body.CurrentBodyCount == 20 && health.CurrentHealth == 75, "Corridor invulnerability did not block enemy contact.")) // 기존 무적의 적 접촉 차단 확인
+            if (!Check(body.CurrentBodyCount == 10 && health.CurrentHealth == 75, "Corridor invulnerability did not block enemy contact.")) // 기존 무적의 적 접촉 차단 확인
             {
                 yield break; // 무적 시험 실패 시 중단
             }
@@ -557,7 +557,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             }
             yield return new WaitForFixedUpdate(); // 종료 후 물리 상태 반영
             yield return null; // 안전 위치 이동 처리 대기
-            if (!Check(!invulnerability.IsInvulnerable && !head.Distance(left).isOverlapped && body.CurrentBodyCount == 20 && health.CurrentHealth == 75, "Player remained inside the obstacle after invulnerability ended.")) // 무적 종료 후 안전 위치 확인
+            if (!Check(!invulnerability.IsInvulnerable && !head.Distance(left).isOverlapped && body.CurrentBodyCount == 10 && health.CurrentHealth == 75, "Player remained inside the obstacle after invulnerability ended.")) // 무적 종료 후 안전 위치 확인
             {
                 yield break; // 안전 위치 시험 실패 시 중단
             }

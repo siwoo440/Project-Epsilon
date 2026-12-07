@@ -18,7 +18,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
                 SnakeBodyManager bodies = player.AddComponent<SnakeBodyManager>(); // 몸통 관리자
                 bodies.Configure(null, null, null, 3, 30, 0.58f); // 초과 상한 설정
                 typeof(SnakeBodyManager).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bodies, null); // 시작 몸통 생성
-                Require(bodies.MaximumBodyCount == 20, "절대 몸통 상한"); // 절대 상한 확인
+                Require(bodies.MaximumBodyCount == 10, "절대 몸통 상한"); // 절대 상한 확인
                 Require(bodies.CurrentBodyCount == 3, "시작 몸통 수"); // 시작 수 확인
                 bodies.RemoveBodies(1); // 몸통 손실
                 Require(bodies.TryGainBodyFromLevelUp(), "성장 실패"); // 성장 실행

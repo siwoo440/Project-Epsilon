@@ -287,7 +287,7 @@ namespace ProjectEpsilon.Progression // 프로젝트 기능 영역
                     ? 0 // 대상 처리
                     : bodyManager.CurrentBodyCount, // 몸통·관리자 항목 전달
                 bodyManager == null // 몸통·관리자 처리
-                    ? 20 // 대상 처리
+                    ? SnakeBodyManager.AbsoluteMaximumBodyCount // 몸통 관리자 부재 시 절대 상한
                     : bodyManager.MaximumBodyCount, // 몸통·관리자 항목 전달
                 healthRestored, // 체력 항목 전달
                 currentCandidates // 현재·후보 처리
@@ -405,7 +405,7 @@ namespace ProjectEpsilon.Progression // 프로젝트 기능 영역
 
         private void ShowCandidates() // 기존 레벨업 후보 표시
         { // 함수 시작
-            levelUpPanel.Show(displayedLevel, displayedBodyGrowth, bodyManager == null ? 0 : bodyManager.CurrentBodyCount, bodyManager == null ? 20 : bodyManager.MaximumBodyCount, displayedHealthRestore, currentCandidates); // 저장된 후보 표시
+            levelUpPanel.Show(displayedLevel, displayedBodyGrowth, bodyManager == null ? 0 : bodyManager.CurrentBodyCount, bodyManager == null ? SnakeBodyManager.AbsoluteMaximumBodyCount : bodyManager.MaximumBodyCount, displayedHealthRestore, currentCandidates); // 저장된 후보와 현재 몸통 상한 표시
             levelUpPanel.SetRerollAvailable(MetaProgressionController.Instance != null && MetaProgressionController.Instance.CanReroll); // 실제 재선택 안내
         } // 함수 종료
 

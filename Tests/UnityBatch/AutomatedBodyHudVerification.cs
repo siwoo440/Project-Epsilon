@@ -77,29 +77,29 @@ namespace ProjectEpsilon.Editor // 편집기 영역
                     lastMaximum = maximum; // 절대 상한 기록
                     lastEarned = body.EarnedBodyCount; // 성장 상한 기록
                 };
-                RequireState(body, label, 3, 3, 20, "initial"); // 시작 세 수치 및 HUD 확인
+                RequireState(body, label, 3, 3, 10, "initial"); // 시작 세 수치 및 HUD 확인
                 Require(body.TryGainBodyFromLevelUp(), "Level growth failed."); // 실제 성장 실행
-                RequireState(body, label, 4, 4, 20, "growth"); // 성장 후 세 수치 및 HUD 확인
-                Require(events == 1 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 20, "Growth event mismatch."); // 성장 이벤트 확인
+                RequireState(body, label, 4, 4, 10, "growth"); // 성장 후 세 수치 및 HUD 확인
+                Require(events == 1 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 10, "Growth event mismatch."); // 성장 이벤트 확인
                 Require(body.RemoveBodies(1) == 1, "Body loss failed."); // 실제 몸통 손실 실행
-                RequireState(body, label, 3, 4, 20, "loss"); // 손실 후 세 수치 및 HUD 확인
-                Require(events == 2 && lastCurrent == 3 && lastEarned == 4 && lastMaximum == 20, "Loss event mismatch."); // 손실 이벤트 확인
+                RequireState(body, label, 3, 4, 10, "loss"); // 손실 후 세 수치 및 HUD 확인
+                Require(events == 2 && lastCurrent == 3 && lastEarned == 4 && lastMaximum == 10, "Loss event mismatch."); // 손실 이벤트 확인
                 Require(body.TryRepairBody(), "Body repair failed."); // 실제 몸통 복구 실행
-                RequireState(body, label, 4, 4, 20, "repair"); // 복구 후 세 수치 및 HUD 확인
-                Require(events == 3 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 20, "Repair event mismatch."); // 복구 이벤트 확인
+                RequireState(body, label, 4, 4, 10, "repair"); // 복구 후 세 수치 및 HUD 확인
+                Require(events == 3 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 10, "Repair event mismatch."); // 복구 이벤트 확인
                 Require(body.RemoveBodies(1) == 1, "Body loss before reset failed."); // 성장 상한 초기화 준비
-                RequireState(body, label, 3, 4, 20, "before earned reset"); // 초기화 전 상태 확인
+                RequireState(body, label, 3, 4, 10, "before earned reset"); // 초기화 전 상태 확인
                 body.InitializeEarnedBodyCountFromCurrent(); // 현재 몸통 기준 성장 상한 초기화
-                RequireState(body, label, 3, 3, 20, "earned reset"); // 성장 상한 초기화 표시 확인
-                Require(events == 5 && lastCurrent == 3 && lastEarned == 3 && lastMaximum == 20, "Earned reset event mismatch."); // 성장 상한 변경 이벤트 확인
+                RequireState(body, label, 3, 3, 10, "earned reset"); // 성장 상한 초기화 표시 확인
+                Require(events == 5 && lastCurrent == 3 && lastEarned == 3 && lastMaximum == 10, "Earned reset event mismatch."); // 성장 상한 변경 이벤트 확인
                 body.InitializeEarnedBodyCountFromCurrent(); // 동일 성장 상한 재설정
                 Require(events == 5, "Unchanged earned reset emitted an event."); // 불필요한 이벤트 차단 확인
                 presenter.enabled = false; // 표시기 비활성화
                 Require(body.TryGainBodyFromLevelUp(), "Growth while presenter disabled failed."); // 표시기 비활성 상태 성장
-                Require(label.text == "몸통 3 / 3 (최대 20)", "Disabled presenter unexpectedly changed label."); // 비활성 상태 표시 유지 확인
+                Require(label.text == "몸통 3 / 3 (최대 10)", "Disabled presenter unexpectedly changed label."); // 비활성 상태 표시 유지 확인
                 presenter.enabled = true; // 표시기 재활성화
-                RequireState(body, label, 4, 4, 20, "presenter re-enable"); // 재활성화 즉시 갱신 확인
-                Require(events == 6 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 20, "Disabled presenter growth event mismatch."); // 일반 구독자 이벤트 확인
+                RequireState(body, label, 4, 4, 10, "presenter re-enable"); // 재활성화 즉시 갱신 확인
+                Require(events == 6 && lastCurrent == 4 && lastEarned == 4 && lastMaximum == 10, "Disabled presenter growth event mismatch."); // 일반 구독자 이벤트 확인
                 VerifyMaximumWidth(label); // 최대 길이 문구 너비 확인
                 Debug.Log("[BodyHudVerification] PASS: initial, growth, loss, repair, earned reset, re-enable and events."); // 전체 성공 기록
                 Finish(0); // 검증 성공 종료
@@ -124,7 +124,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             string previousText = label.text; // 기존 표시 문구 저장
             try // 표시 문구 복구 보장
             {
-                label.text = "몸통 20 / 20 (최대 20)"; // 최대 길이 시험 문구
+                label.text = "몸통 10 / 10 (최대 10)"; // 최대 길이 시험 문구
                 Canvas.ForceUpdateCanvases(); // 화면 배치 강제 갱신
                 float availableWidth = label.rectTransform.rect.width; // 실제 텍스트 영역 너비
                 float preferredWidth = label.preferredWidth; // 폰트 기준 필요 너비

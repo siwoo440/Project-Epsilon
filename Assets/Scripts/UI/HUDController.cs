@@ -1,3 +1,4 @@
+using ProjectEpsilon.Player; // 몸통의 절대 상한 조회
 using UnityEngine; // Unity 엔진 기능 연결
 using UnityEngine.UI; // Unity 엔진 기능 연결
 
@@ -312,7 +313,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
         private void ShowDebugDefaults() // 표시 기능 선언
         { // 함수 시작
             SetHealth(100, 100); // 설정·체력 기능 실행
-            SetBodyCount(3, 20); // 설정·몸통 기능 실행
+            SetBodyCount(3, SnakeBodyManager.AbsoluteMaximumBodyCount); // 기본 몸통 수와 절대 상한 표시
             SetExperience(0, 10); // 설정·경험치 기능 실행
             SetLevel(1); // 설정·레벨 기능 실행
             SetStamina(100, 100); // 설정·스태미나 기능 실행

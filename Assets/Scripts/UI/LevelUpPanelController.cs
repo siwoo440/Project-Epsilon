@@ -43,9 +43,9 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
             rect.anchorMax = new Vector2(1f, rect.anchorMax.y); // 실제 전투 영역 오른쪽 기준
             rect.offsetMin = new Vector2(0f, rect.offsetMin.y); // 실제 왼쪽 여백 제거
             rect.offsetMax = new Vector2(0f, rect.offsetMax.y); // 실제 오른쪽 여백 제거
-            SetCardHorizontalAnchors(candidateButton01, 0.04f, 0.32f); // 실제 첫 카드 가로 범위
-            SetCardHorizontalAnchors(candidateButton02, 0.36f, 0.64f); // 실제 가운데 카드 가로 범위
-            SetCardHorizontalAnchors(candidateButton03, 0.68f, 0.96f); // 실제 마지막 카드 가로 범위
+            SetCardHorizontalAnchors(candidateButton01, 0.015f, 0.31f); // 확장된 우측 패널 앞의 왼쪽 카드 범위
+            SetCardHorizontalAnchors(candidateButton02, 0.3525f, 0.6475f); // 다른 카드와 같은 가운데 카드 너비
+            SetCardHorizontalAnchors(candidateButton03, 0.69f, 0.985f); // 전투 화면 오른쪽 여백에 맞춘 카드 범위
         } // 함수 종료
 
         private static void SetCardHorizontalAnchors(Button button, float left, float right) // 실제 카드의 가로 위치 설정
@@ -515,7 +515,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
                 candidateIndex < candidates.Count && // 후보·순서 처리
                 candidates[candidateIndex].IsValid; // 후보·순서 처리
 
-            WeaponCandidateArtwork.Set(button, label, hasCandidate ? candidates[candidateIndex].Weapon.Icon : null, hasCandidate ? candidates[candidateIndex].Weapon.ArtworkDisplayTint : Color.white); // 포탑 아이콘 후보 표시
+            WeaponCandidateArtwork.Set(button, label, hasCandidate ? candidates[candidateIndex].Weapon.Artwork : null, hasCandidate ? candidates[candidateIndex].Weapon.ArtworkDisplayTint : Color.white); // 후보 포탑의 장착 그림
             EnlargeChoiceText(label); // 포탑 후보 문구 확대
 
             if (button != null) // 버튼 조건 확인

@@ -96,9 +96,10 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             { // 영역 시작
                 previous.gameObject.SetActive(false); // 기존 맵의 장애물과 효과 중지
             } // 영역 종료
-            while (body.CurrentBodyCount < 20) // 실제 절대 상한까지 성장
+            const int fullBodyCount = SnakeBodyManager.AbsoluteMaximumBodyCount; // 절대 몸통 상한
+            while (body.CurrentBodyCount < fullBodyCount) // 실제 절대 상한까지 성장
             { // 영역 시작
-                Require(body.TryGainBodyFromLevelUp(), "Could not prepare twenty body segments."); // 실제 몸통 성장 확인
+                Require(body.TryGainBodyFromLevelUp(), $"Could not prepare {fullBodyCount} body segments."); // 실제 몸통 성장 확인
             } // 영역 종료
             string[] names = { "Plains", "Ruins", "Swamp" }; // 실제 세 맵 이름
             for (int index = 0; index < names.Length; index++) // 실제 맵 순회
@@ -120,33 +121,34 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 player.transform.rotation = Quaternion.identity; // 실제 위쪽 전진 방향
                 health.ResetHealth(); // 실제 공용 체력 복구
                 path.ResetHistory(); // 현재 위치의 실제 이동 경로 초기화
-                follower.SnapToPath(); // 스무 몸통을 실제 초기 경로에 배치
+                follower.SnapToPath(); // 초기 이동 경로에 몸통 배치
                 Physics2D.SyncTransforms(); // 실제 물리 위치 동기화
                 yield return null; // 실제 청크 생성 대기
                 Require(map.ActiveCount == 9, "Actual chunks did not initialize: " + names[index]); // 실제 청크 생성 확인
-                Require(body.CurrentBodyCount == 20 && Vector2.Distance(body.BodySegments[0].transform.position, body.BodySegments[19].transform.position) > 8f, "Actual body train was not arranged along the path."); // 실제 긴 몸통 연결 확인
+                Require(body.CurrentBodyCount == fullBodyCount && Vector2.Distance(body.BodySegments[0].transform.position, body.BodySegments[fullBodyCount - 1].transform.position) > 4f, "Actual body train was not arranged along the path."); // 실제 긴 몸통 연결 확인
                 self.enabled = true; // 실제 자기 충돌 복구
                 player.enabled = true; // 실제 자동 전진 시작
                 int initialHealth = health.CurrentHealth; // 실제 이동 전 체력
                 while (player.transform.position.y < 10.8f) // 실제 중앙 교차로까지 전진
                 { // 영역 시작
-                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == 20 && health.CurrentHealth == initialHealth, "Long body collided before the turn: " + names[index]); // 직진 중 실제 충돌 확인
+                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == fullBodyCount && health.CurrentHealth == initialHealth, "Long body collided before the turn: " + names[index]); // 직진 중 실제 충돌 확인
                     yield return null; // 실제 이동 프레임 진행
                 } // 영역 종료
                 Quaternion target = Quaternion.Euler(0f, 0f, -90f); // 실제 우회전 목표 방향
                 while (Quaternion.Angle(player.transform.rotation, target) > 0.1f) // 실제 속도의 직각 회전
                 { // 영역 시작
                     player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, target, player.TurnSpeed * Time.deltaTime); // 기존 회전 속도의 통제 입력
-                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == 20 && health.CurrentHealth == initialHealth, "Long body collided while turning: " + names[index]); // 회전 중 실제 충돌 확인
+                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == fullBodyCount && health.CurrentHealth == initialHealth, "Long body collided while turning: " + names[index]); // 회전 중 실제 충돌 확인
                     yield return null; // 실제 이동 프레임 진행
                 } // 영역 종료
                 while (player.transform.position.x < 27f) // 뒷몸통까지 교차로를 벗어나는 이동
                 { // 영역 시작
-                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == 20 && health.CurrentHealth == initialHealth, "Long body collided while exiting: " + names[index]); // 탈출 중 실제 충돌 확인
+                    Require(GameManager.Instance.IsPlaying && body.CurrentBodyCount == fullBodyCount && health.CurrentHealth == initialHealth, "Long body collided while exiting: " + names[index]); // 탈출 중 실제 충돌 확인
                     yield return null; // 실제 이동 프레임 진행
                 } // 영역 종료
-                Require(body.BodySegments[19].transform.position.x > 13f && Mathf.Abs(body.BodySegments[19].transform.position.y - 12f) < 2f, "Last body did not follow the actual turn: " + names[index]); // 마지막 몸통의 실제 회전과 탈출 확인
-                Debug.Log($"[MapLongBodyTraversalVerification] {names[index]}: twenty connected segments completed a controlled ninety-degree turn and exit."); // 맵별 실제 결과 기록
+                Vector3 lastBodyPosition = body.BodySegments[fullBodyCount - 1].transform.position; // 마지막 몸통의 실제 위치
+                Require(lastBodyPosition.x > 13f && Mathf.Abs(lastBodyPosition.y - 12f) < 2f, "Last body did not follow the actual turn: " + names[index]); // 마지막 몸통의 실제 회전과 탈출 확인
+                Debug.Log($"[MapLongBodyTraversalVerification] {names[index]}: {fullBodyCount} connected segments completed a controlled ninety-degree turn and exit."); // 맵별 실제 결과 기록
                 player.enabled = false; // 다음 맵 준비 중 이동 정지
                 self.enabled = false; // 다음 맵 준비 중 자기 충돌 정지
                 owner.SetActive(false); // 이전 맵 충돌 차단
@@ -154,7 +156,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 Destroy(profile); // 실제 시험 데이터 제거
                 yield return null; // 지연 제거 완료 대기
             } // 영역 종료
-            AutomatedMapLongBodyTraversalVerification.Finish(0, "Twenty connected body segments traversed and exited one controlled turn on each actual map."); // 실제 전체 결과 기록
+            AutomatedMapLongBodyTraversalVerification.Finish(0, $"{fullBodyCount} connected body segments traversed and exited one controlled turn on each actual map."); // 실제 전체 결과 기록
         } // 영역 종료
         private static void Require(bool condition, string message) // 실제 시험 조건 확인
         { // 영역 시작

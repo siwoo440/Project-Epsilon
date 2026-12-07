@@ -118,7 +118,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             experience.ResetProgression(); // 시험 레벨과 경험치 초기화
             Require(experience.RequiredExperience == 10, "Controlled experience requirement is not ten."); // 임시 요구량 확인
             Debug.Log("[BodyGrowthVerification] controlled experience requirement: base=10, multiplier=1.0, each level requires 10; three consecutive levels require 30."); // 임시 시험값 기록
-            Require(body.MaximumBodyCount == 20 && body.CurrentBodyCount == 3 && body.EarnedBodyCount == 3 && health.CurrentHealth == health.MaximumHealth, "Unexpected starting body or health fixture."); // 실제 시작 상태 확인
+            Require(body.MaximumBodyCount == 10 && body.CurrentBodyCount == 3 && body.EarnedBodyCount == 3 && health.CurrentHealth == health.MaximumHealth, "Unexpected starting body or health fixture."); // 실제 시작 상태 확인
             while (body.EarnedBodyCount < 6) // 손실 전 성장 상태 구성
             {
                 Require(body.TryGainBodyFromLevelUp(), "Could not prepare six earned bodies."); // 실제 몸통 성장 메서드
@@ -139,31 +139,31 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             LogState("lost-body level"); // 실제 성장 수치와 UI 기록
             CompleteReward(); // 실제 후보 버튼으로 첫 보상 완료
             Require(!level.IsPresentingLevelUp && !experience.IsLevelUpPending && GameManager.Instance.IsPlaying, "First reward did not resume the game."); // 보상 완료와 재개 확인
-            while (body.EarnedBodyCount < 20) // 절대 상한 근처 상태 구성
+            while (body.EarnedBodyCount < 10) // 절대 상한 근처 상태 구성
             {
-                Require(body.TryGainBodyFromLevelUp(), "Could not prepare earned maximum twenty."); // 실제 몸통 성장 메서드
+                Require(body.TryGainBodyFromLevelUp(), "Could not prepare earned maximum ten."); // 실제 몸통 성장 메서드
             }
-            Require(body.CurrentBodyCount == 18 && body.TryRepairBody() && body.CurrentBodyCount == 19 && body.EarnedBodyCount == 20, "Could not prepare nineteen of twenty bodies."); // 상한 손실 상태 구성
+            Require(body.CurrentBodyCount == 8 && body.TryRepairBody() && body.CurrentBodyCount == 9 && body.EarnedBodyCount == 10, "Could not prepare nine of ten bodies."); // 상한 손실 상태 구성
             yield return CollectExperience(10); // 실제 보석 수집과 레벨업
-            RequireGrowth(3, 20, 20, health.MaximumHealth - 23); // 현재 몸통만 복구 및 체력 보존
-            LogState("repair to twenty"); // 복구 수치와 UI 기록
+            RequireGrowth(3, 10, 10, health.MaximumHealth - 23); // 현재 몸통만 복구 및 체력 보존
+            LogState("repair to ten"); // 복구 수치와 UI 기록
             CompleteReward(); // 실제 후보 버튼으로 둘째 보상 완료
             yield return CollectExperience(10); // 실제 보석 수집과 레벨업
-            RequireGrowth(4, 20, 20, health.MaximumHealth); // 양쪽 최대 시 공용 체력 전회복
+            RequireGrowth(4, 10, 10, health.MaximumHealth); // 양쪽 최대 시 공용 체력 전회복
             LogState("full-body heal"); // 전회복 수치와 UI 기록
             CompleteReward(); // 실제 후보 버튼으로 셋째 보상 완료
             Require(health.TakeDamage(health.MaximumHealth + 30), "Could not prepare consecutive-level loss."); // 실제 초과 피해 적용
-            Require(body.CurrentBodyCount == 19 && body.EarnedBodyCount == 20 && health.CurrentHealth == health.MaximumHealth - 30, "Consecutive-level fixture mismatch."); // 연속 레벨업 시작 상태
+            Require(body.CurrentBodyCount == 9 && body.EarnedBodyCount == 10 && health.CurrentHealth == health.MaximumHealth - 30, "Consecutive-level fixture mismatch."); // 연속 레벨업 시작 상태
             yield return CollectExperience(30); // 실제 보석 한 개로 세 레벨 경험치
-            RequireGrowth(5, 20, 20, health.MaximumHealth - 30); // 첫 연속 레벨의 몸통만 복구
+            RequireGrowth(5, 10, 10, health.MaximumHealth - 30); // 첫 연속 레벨의 몸통만 복구
             Require(experience.CurrentExperience == 20, "First pending reward did not retain excess experience."); // 잔여 경험치 확인
             LogState("consecutive level one"); // 첫 보상 수치 기록
             CompleteReward(); // 실제 후보 버튼으로 첫 보상 완료
-            RequireGrowth(6, 20, 20, health.MaximumHealth); // 둘째 연속 레벨 체력 회복
+            RequireGrowth(6, 10, 10, health.MaximumHealth); // 둘째 연속 레벨 체력 회복
             Require(experience.CurrentExperience == 10, "Second pending reward did not retain experience."); // 둘째 잔여 경험치 확인
             LogState("consecutive level two"); // 둘째 보상 수치 기록
             CompleteReward(); // 실제 후보 버튼으로 둘째 보상 완료
-            RequireGrowth(7, 20, 20, health.MaximumHealth); // 셋째 연속 레벨 상태
+            RequireGrowth(7, 10, 10, health.MaximumHealth); // 셋째 연속 레벨 상태
             Require(experience.CurrentExperience == 0, "Third pending reward did not consume exact experience."); // 마지막 잔여 경험치 확인
             LogState("consecutive level three"); // 셋째 보상 수치 기록
             CompleteReward(); // 실제 후보 버튼으로 마지막 보상 완료
@@ -192,9 +192,9 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 
         private void RequireGrowth(int expectedLevel, int current, int earned, int hp) // 실제 레벨업 결과 확인
         {
-            Require(experience.CurrentLevel == expectedLevel && experience.RequiredExperience == 10 && body.CurrentBodyCount == current && body.EarnedBodyCount == earned && body.MaximumBodyCount == 20 && health.CurrentHealth == hp, "Actual level-up body, health or controlled XP requirement mismatch."); // 세 몸통 수와 체력 확인
+            Require(experience.CurrentLevel == expectedLevel && experience.RequiredExperience == 10 && body.CurrentBodyCount == current && body.EarnedBodyCount == earned && body.MaximumBodyCount == 10 && health.CurrentHealth == hp, "Actual level-up body, health or controlled XP requirement mismatch."); // 세 몸통 수와 체력 확인
             Require(experience.IsLevelUpPending && level.IsPresentingLevelUp && GameManager.Instance.IsPaused && Mathf.Approximately(Time.timeScale, 0f) && panel.gameObject.activeInHierarchy && level.CurrentCandidates.Count > 0, "Actual level-up reward UI did not pause and present candidates."); // 실제 보상 UI와 정지 확인
-            string expectedHud = HUDTextFormatter.FormatBodyCount(current, earned, 20); // 세 몸통 수 표시 기준
+            string expectedHud = HUDTextFormatter.FormatBodyCount(current, earned, 10); // 세 몸통 수 표시 기준
             Require(ReadText(hud, "bodyCountText") == expectedHud, "Actual body HUD did not display current and both maxima."); // 실제 HUD 문구 확인
         }
 

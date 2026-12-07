@@ -101,7 +101,7 @@ namespace ProjectEpsilon.Editor // 시험 기능 영역
             } // 반복 종료
             Require(recording.mapIndex == 0 && recording.characterId == "balanced" && recording.enemies.Count == configuredEnemies && recording.bossTransitionTime == 1200f, $"Actual initial configuration mismatch: map={recording.mapIndex}, character={recording.characterId}, enemies={recording.enemies.Count}/{configuredEnemies}, boss={recording.bossTransitionTime}."); // 실제 기존 게임 설정 확인
             RunSnapshot initial = recording.snapshots[0]; // 실제 첫 상태 표본
-            Require(initial.reason == "start" && initial.currentBodies == 3 && initial.earnedBodies == 3 && initial.bodyLimit == 20 && initial.health == 100 && initial.weapons.Count == 3 && !string.IsNullOrEmpty(initial.weapons[0].weaponId), "Initial body, health or turret snapshot incorrect."); // 실제 시작 상태 확인
+            Require(initial.reason == "start" && initial.currentBodies == 3 && initial.earnedBodies == 3 && initial.bodyLimit == 10 && initial.health == 100 && initial.weapons.Count == 3 && !string.IsNullOrEmpty(initial.weapons[0].weaponId), "Initial body, health or turret snapshot incorrect."); // 실제 시작 상태 확인
             MetaProgressionController meta = MetaProgressionController.Instance; // 실제 보상 처치 집계
             SnakeExperience experience = GetComponent<SnakeExperience>(); // 실제 경험치
             SnakeWeaponManager weapons = FindFirstObjectByType<SnakeWeaponManager>(); // 실제 포탑 관리자

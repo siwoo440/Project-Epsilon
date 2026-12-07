@@ -13,7 +13,8 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
         [SerializeField] private Sprite bodySprite; // 필드·이미지 설정
         [SerializeField] private Sprite tailSprite; // 별도 꼬리 이미지
         [SerializeField] private int startingBodyCount = 3; // 필드·몸통 설정
-        [SerializeField] private int maximumBodyCount = 20; // 필드·최대 설정
+        public const int AbsoluteMaximumBodyCount = 10; // 몸통과 포탑 슬롯의 절대 상한
+        [SerializeField] private int maximumBodyCount = AbsoluteMaximumBodyCount; // 현재 구성의 최대 몸통 수
 
         [Header("Progression")] // 대상 설정
         [SerializeField] private int earnedBodyCount = 3; // 필드·몸통 설정
@@ -126,7 +127,7 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
             pathRecorder = recorder; // 경로 값 설정
             bodyFollower = follower; // 몸통 값 설정
             bodySprite = segmentSprite; // 몸통·이미지 값 설정
-            maximumBodyCount = Mathf.Clamp(maximumCount, 1, 20); // 절대 몸통 상한 적용
+            maximumBodyCount = Mathf.Clamp(maximumCount, 1, AbsoluteMaximumBodyCount); // 절대 몸통 상한 적용
             startingBodyCount = Mathf.Clamp( // 몸통·개수 호출 시작
                 startingCount, // 개수 항목 전달
                 0, // 대상 항목 전달
@@ -400,7 +401,7 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
 
         private void EnsureInitialized() // 확인·초기화 기능 선언
         { // 함수 시작
-            maximumBodyCount = Mathf.Clamp(maximumBodyCount, 1, 20); // 직렬화 상한 제한
+            maximumBodyCount = Mathf.Clamp(maximumBodyCount, 1, AbsoluteMaximumBodyCount); // 이전 씬 데이터에도 절대 상한 적용
             startingBodyCount = Mathf.Clamp(startingBodyCount, 0, maximumBodyCount); // 시작 몸통 범위 제한
 
             if (initialized) // 초기화 조건 확인

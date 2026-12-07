@@ -119,7 +119,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             yield return OpenByKey(); // 실제 E 입력으로 합성 열기
             Click(0); // 마지막 재료로 역순 이동
             Require(Label(1).Contains("몸통 20:"), "Twentieth body was not reachable from the first slot."); // 스무 번째 슬롯 표시
-            CheckMergeLabelsFit(); // 스무 번째 몸통 문구 높이 확인
+            CheckMergeLabelsFit(); // 열 번째 몸통 문구 높이 확인
             Click(1); // 스무 번째 재료 확정
             Require(Label(1).Contains("몸통 1:"), "Second material did not start at the first body."); // 둘째 재료 표시
             Click(1); // 첫 번째 몸통 재료 확정
@@ -182,11 +182,11 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             }
             weapon = weapons.Slots[0].Weapon; // 씬 기본 무기 조회
             Require(weapon != null && weapon.MaxGrade >= 2, "Scene starting weapon cannot be merged."); // 시험 무기 확인
-            while (body.CurrentBodyCount < 20) // 최대 슬롯 준비
+            while (body.CurrentBodyCount < 10) // 최대 슬롯 준비
             {
-                Require(body.TryGainBodyFromLevelUp(), "Could not prepare twenty body slots."); // 직접 성장 적용
+                Require(body.TryGainBodyFromLevelUp(), "Could not prepare ten body slots."); // 직접 성장 적용
             }
-            Require(weapons.SlotCount == 20, "Weapon slots did not follow body growth."); // 슬롯 동기화 확인
+            Require(weapons.SlotCount == 10, "Weapon slots did not follow body growth."); // 슬롯 동기화 확인
             originalSettings = InputSystem.settings; // 기존 입력 설정 저장
             testSettings = UnityEngine.Object.Instantiate(originalSettings); // 입력 설정 복사
             testSettings.hideFlags = HideFlags.HideAndDontSave; // 설정 파일 저장 방지
@@ -200,15 +200,15 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             Debug.Log("[MergeVerification] Actual Game scene; enemy spawning and collisions disabled; body growth and weapons controlled; virtual keyboard and real UI button events."); // 시험 조건 기록
         }
 
-        private void PrepareMaterials() // 첫째와 스무 번째 몸통 무기 준비
+        private void PrepareMaterials() // 첫째와 열 번째 몸통 무기 준비
         {
             for (int index = 0; index < weapons.SlotCount; index++) // 모든 슬롯 순회
             {
                 weapons.Slots[index].Clear(); // 이전 무기 제거
             }
-            Require(weapons.TryEquipAt(0, weapon, 1) && weapons.TryEquipAt(19, weapon, 1), "Could not equip controlled materials."); // 실제 장착 경로 사용
+            Require(weapons.TryEquipAt(0, weapon, 1) && weapons.TryEquipAt(9, weapon, 1), "Could not equip controlled materials."); // 실제 장착 경로 사용
             weapons.Slots[0].Equip(weapon, 1, 2, 0, 0); // 첫 몸통 공격 강화 준비
-            weapons.Slots[19].Equip(weapon, 1, 0, 3, 0); // 끝 몸통 속도 강화 준비
+            weapons.Slots[9].Equip(weapon, 1, 0, 3, 0); // 끝 몸통 속도 강화 준비
             synergy.Recalculate(); // 직접 구성 후 속성 집계
             Require(weapons.OccupiedSlotCount == 2 && synergy.GetCount(weapon.Attribute) == 2 && synergy.GetStage(weapon.Attribute) == 2, "Controlled pair or initial synergy mismatch."); // 초기 무기와 시너지 확인
         }
@@ -258,20 +258,20 @@ namespace ProjectEpsilon.Editor // 편집기 영역
                     Click(0); // 첫 재료 강화 계승
                 }
                 yield return KeyTap(Key.Escape); // 실제 ESC 입력
-                Require(!merge.IsMergeOpen && GameManager.Instance.IsPlaying && weapons.OccupiedSlotCount == 2 && weapons.Slots[0].DamageUpgrades == 2 && weapons.Slots[19].SpeedUpgrades == 3, "Cancellation changed materials or paused the game at stage " + stage); // 무기 보존과 일시정지 방지
+                Require(!merge.IsMergeOpen && GameManager.Instance.IsPlaying && weapons.OccupiedSlotCount == 2 && weapons.Slots[0].DamageUpgrades == 2 && weapons.Slots[9].SpeedUpgrades == 3, "Cancellation changed materials or paused the game at stage " + stage); // 무기 보존과 일시정지 방지
             }
         }
 
         private void VerifyInvalidPairs() // 같은 무기 및 등급 제한 확인
         {
             PrepareMaterials(); // 재료 초기화
-            weapons.TryEquipAt(19, weapon, 2); // 다른 등급 설정
+            weapons.TryEquipAt(9, weapon, 2); // 다른 등급 설정
             Require(!merge.HasMergeCandidates(), "Different grades were accepted as a pair."); // 등급 불일치 차단
             WeaponData other = UnityEngine.Object.Instantiate(weapon); // 다른 무기 객체 생성
-            weapons.TryEquipAt(19, other, 1); // 다른 무기 설정
+            weapons.TryEquipAt(9, other, 1); // 다른 무기 설정
             Require(!merge.HasMergeCandidates(), "Different weapons were accepted as a pair."); // 무기 불일치 차단
             weapons.TryEquipAt(0, weapon, weapon.MaxGrade); // 첫 무기 최대 등급
-            weapons.TryEquipAt(19, weapon, weapon.MaxGrade); // 둘째 무기 최대 등급
+            weapons.TryEquipAt(9, weapon, weapon.MaxGrade); // 둘째 무기 최대 등급
             Require(!merge.HasMergeCandidates(), "Maximum grade pair was accepted."); // 최대 등급 차단
             UnityEngine.Object.Destroy(other); // 시험 무기 제거
         }

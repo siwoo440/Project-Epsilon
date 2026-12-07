@@ -37,10 +37,11 @@ namespace ProjectEpsilon.Player // 몸통 관리자 대체
 {
     public sealed class SnakeBodyManager // 몸통 상태
     {
+        public const int AbsoluteMaximumBodyCount = 10; // 실제 몸통 상한의 시험 기준
         public event Action<int, int> BodyCountChanged; // 몸통 변경 이벤트
         public int CurrentBodyCount = 3; // 현재 몸통 수
         public int EarnedBodyCount = 3; // 성장 최대 몸통 수
-        public int MaximumBodyCount = 20; // 절대 최대 몸통 수
+        public int MaximumBodyCount = AbsoluteMaximumBodyCount; // 절대 최대 몸통 수
         public void Change(int current, int earned) // 몸통 상태 변경
         {
             CurrentBodyCount = current; // 현재 수 저장

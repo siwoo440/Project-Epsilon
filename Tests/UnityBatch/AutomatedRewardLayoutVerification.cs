@@ -94,7 +94,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 buttons[index] = field.GetValue(panel) as Button; // 실제 카드 버튼 저장
                 Require(buttons[index] != null && buttons[index].interactable, "Reward button missing or disabled."); // 실제 카드 입력 확인
                 RectTransform image = buttons[index].transform.Find("WeaponArtwork") as RectTransform; // 실제 무기 이미지 영역
-                Require(image != null && image.GetComponent<Image>().sprite == candidates[index].Weapon.Icon, "Reward image differs from its turret data."); // 각 보상 아이콘과 데이터 일치 확인
+                Require(image != null && image.GetComponent<Image>().sprite == candidates[index].Weapon.Artwork, "보상 카드 그림과 장착 그림 불일치: " + index); // 카드와 장착 그림 일치 확인
                 Require(image != null && image.gameObject.activeSelf && Mathf.Abs(image.sizeDelta.x - 192f) < 0.001f && Mathf.Abs(image.sizeDelta.y - 192f) < 0.001f, "Reward artwork is not double the previous size."); // 기존 구십육 대비 두 배 크기 확인
                 Require(image.anchorMin == new Vector2(0.5f, 0.62f) && image.anchorMax == image.anchorMin && image.pivot == new Vector2(0.5f, 0.5f), "Reward artwork is not centered within the card."); // 실제 카드 안쪽 중앙 배치 확인
                 Require(Mathf.Approximately(image.anchoredPosition.y, 30f), "포탑 이미지의 위쪽 이동값 오류"); // 실제 포탑 이미지 상향 위치 확인
@@ -135,7 +135,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             smallLabel.offsetMin = new Vector2(8f, 8f); // 실제 문구 아래 여백
             smallLabel.offsetMax = new Vector2(-8f, -8f); // 실제 문구 위 여백
             Vector2 originalOffset = smallLabel.offsetMax; // 실제 문구 원래 위치
-            WeaponCandidateArtwork.Set(smallCard.GetComponent<Button>(), smallLabelObject.GetComponent<Text>(), weapon.Icon); // 실제 작은 카드 이미지 적용
+            WeaponCandidateArtwork.Set(smallCard.GetComponent<Button>(), smallLabelObject.GetComponent<Text>(), weapon.Artwork); // 작은 카드의 포탑 장착 그림
             Canvas.ForceUpdateCanvases(); // 실제 작은 카드 배치 반영
             RectTransform smallImage = smallRect.Find("WeaponArtwork") as RectTransform; // 실제 작은 카드 이미지
             Require(smallImage != null && smallImage.sizeDelta.x > 0f && smallImage.sizeDelta.x < 192f, "Reward artwork did not fit a small card."); // 실제 작은 카드 크기 제한

@@ -9,8 +9,8 @@ namespace ProjectEpsilon.UI // 실제 전투 화면 영역
     [DefaultExecutionOrder(500)] // 실제 포탑과 속성 초기화 이후 실행
     public sealed class BodySidebarController : MonoBehaviour // 실제 몸통 순서와 포탑 정보 패널
     { // 형식 시작
-        private const float GameplayWidth = 0.76f; // 실제 왼쪽 전투 화면 비율
-        private const int MaximumRows = 20; // 실제 절대 몸통 상한
+        private const float GameplayWidth = 0.72f; // 전투 72%와 우측 패널 28%의 화면 분할
+        private const int MaximumRows = SnakeBodyManager.AbsoluteMaximumBodyCount; // 실제 몸통 상한과 같은 행 수
         private readonly GameObject[] rows = new GameObject[MaximumRows]; // 실제 몸통 행 목록
         private readonly Image[] icons = new Image[MaximumRows]; // 실제 포탑 이미지 목록
         private readonly Text[] labels = new Text[MaximumRows]; // 실제 포탑 정보 목록
@@ -146,19 +146,19 @@ namespace ProjectEpsilon.UI // 실제 전투 화면 영역
             } // 반복 종료
             for (int index = 0; index < MaximumRows; index++) // 실제 최대 몸통 슬롯 순회
             { // 반복 시작
-                float top = 0.79f - index * 0.0385f; // 실제 몸통 행 위쪽
-                RectTransform row = CreateRect(panel, "SidebarRow_" + (index + 1), new Vector2(0.035f, top - 0.036f), new Vector2(0.965f, top)); // 실제 몸통 순서별 영역
+                float top = 0.79f - index * 0.075f; // 열 칸에 맞춘 몸통 행 위쪽
+                RectTransform row = CreateRect(panel, "SidebarRow_" + (index + 1), new Vector2(0.035f, top - 0.069f), new Vector2(0.965f, top)); // 높이를 늘린 몸통 행
                 rows[index] = row.gameObject; // 실제 몸통 행 저장
                 Image stripe = row.gameObject.AddComponent<Image>(); // 실제 몸통 행 배경
                 stripe.color = index % 2 == 0 ? new Color(0.13f, 0.22f, 0.25f, 0.8f) : new Color(0.09f, 0.16f, 0.20f, 0.8f); // 실제 순서 구분 색상
                 ProjectUiSkin.ApplySidebar(stripe, false); // 공통 몸통 행 프레임
                 stripe.raycastTarget = false; // 실제 전투 입력 차단 방지
                 CreateText(row, "SidebarNumber_" + (index + 1), (index + 1).ToString(), new Vector2(0f, 0f), new Vector2(0.1f, 1f), 20, TextAnchor.MiddleCenter); // 실제 머리 뒤 몸통 번호
-                RectTransform iconRect = CreateRect(row, "SidebarWeapon_" + (index + 1), new Vector2(0.11f, 0.05f), new Vector2(0.24f, 0.95f)); // 실제 포탑 이미지 영역
+                RectTransform iconRect = CreateRect(row, "SidebarWeapon_" + (index + 1), new Vector2(0.11f, 0.05f), new Vector2(0.27f, 0.95f)); // 넓힌 포탑 이미지 영역
                 icons[index] = iconRect.gameObject.AddComponent<Image>(); // 실제 포탑 이미지
                 icons[index].preserveAspect = true; // 실제 포탑 비율 보존
                 icons[index].raycastTarget = false; // 실제 전투 입력 차단 방지
-                labels[index] = CreateText(row, "SidebarLabel_" + (index + 1), "", new Vector2(0.26f, 0f), new Vector2(0.99f, 1f), 22, TextAnchor.MiddleCenter); // 실제 가운데 정렬된 포탑 이름
+                labels[index] = CreateText(row, "SidebarLabel_" + (index + 1), "", new Vector2(0.29f, 0f), new Vector2(0.99f, 1f), 24, TextAnchor.MiddleCenter); // 늘어난 행에 맞춘 포탑 이름
             } // 반복 종료
             BuildInfoPanel(panel); // 실제 속성 상세와 조합 화면 구성
         } // 함수 종료
@@ -288,8 +288,8 @@ namespace ProjectEpsilon.UI // 실제 전투 화면 영역
                 rows[index].SetActive(visible && selectedView < 0); // 실제 목록 화면의 현재 몸통만 표시
                 SnakeWeaponSlot slot = visible && index < weapons.Slots.Count ? weapons.Slots[index] : null; // 실제 해당 몸통 슬롯
                 WeaponData weapon = slot == null || slot.IsEmpty ? null : slot.Weapon; // 실제 장착 포탑
-                icons[index].sprite = weapon == null ? null : weapon.Icon; // 실제 해당 포탑 아이콘
-                icons[index].enabled = weapon != null && weapon.Icon != null; // 실제 아이콘 존재 여부
+                icons[index].sprite = weapon == null ? null : weapon.Artwork; // 현재 포탑의 장착 그림
+                icons[index].enabled = icons[index].sprite != null; // 그림이 있는 슬롯만 표시
                 icons[index].color = weapon == null ? Color.white : weapon.ArtworkDisplayTint; // 원본 포탑 그림 색상 유지
                 labels[index].text = weapon == null ? "-" : WeaponDisplayNames.Attribute(weapon.Attribute) + " · " + weapon.DisplayName + " ★" + slot.Grade; // 실제 속성과 포탑 이름·등급
             } // 반복 종료

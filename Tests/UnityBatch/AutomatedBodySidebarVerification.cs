@@ -115,7 +115,7 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             settings.CloseSettings(); // 실제 키 설정 닫기
             RectTransform gameRect = (RectTransform)area.transform; // 실제 전투 HUD 영역
             RectTransform sideRect = (RectTransform)panel.transform; // 실제 우측 패널 영역
-            Require(Mathf.Approximately(Camera.main.rect.width, 0.76f) && Mathf.Approximately(gameRect.anchorMax.x, 0.76f) && Mathf.Approximately(sideRect.anchorMin.x, 0.76f), "Camera and HUD regions overlap."); // 실제 카메라와 패널 경계 확인
+            Require(Mathf.Approximately(Camera.main.rect.width, 0.72f) && Mathf.Approximately(gameRect.anchorMax.x, 0.72f) && Mathf.Approximately(sideRect.anchorMin.x, 0.72f), "우측 패널이 화면 너비의 28%를 사용하지 않습니다."); // 카메라와 넓어진 패널의 경계 확인
             Canvas.ForceUpdateCanvases(); // 실제 화면 영역 계산
             Vector3[] gameCorners = new Vector3[4]; // 실제 전투 화면 모서리
             Vector3[] sideCorners = new Vector3[4]; // 실제 패널 화면 모서리
@@ -139,7 +139,7 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             Require(blade != null && fire != null && weapons.TryEquipAt(0, blade) && weapons.TryEquipAt(1, blade), "Could not equip test turrets."); // 실제 포탑 두 개 장착
             Transform mounted = weapons.Slots[0].Origin.Find("WeaponVisual"); // 실제 몸통 포탑 그림
             Require(mounted != null && mounted.GetComponent<SpriteRenderer>().sprite == blade.Artwork, "Mounted turret image differs from its data."); // 몸통과 포탑 데이터 일치 확인
-            Require(Icon("SidebarWeapon_1") == blade.Icon && Icon("SidebarWeapon_2") == blade.Icon && TextValue("SidebarLabel_1").Contains(blade.DisplayName) && TextValue("SidebarAttribute_0").Contains("2단계"), "Turret image, order or synergy did not update."); // 실제 아이콘과 물리 시너지 확인
+            Require(Icon("SidebarWeapon_1") == blade.Artwork && Icon("SidebarWeapon_2") == blade.Artwork && TextValue("SidebarLabel_1").Contains(blade.DisplayName) && TextValue("SidebarAttribute_0").Contains("2단계"), "Turret image, order or synergy did not update."); // 장착 그림과 물리 시너지 확인
             Click("SidebarAttributeButton_0"); // 실제 물리 속성 클릭
             yield return null; // 실제 상세 화면의 렌더 등록 대기
             Require(Visible("SidebarSynergyDetail") && !Visible("SidebarRow_1") && TextValue("SidebarInfoTitle").Contains("물리"), "물리 시너지 상세 전환 실패"); // 실제 상세 화면 전환 확인
@@ -156,7 +156,7 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             Text rowLabel = GameObject.Find("SidebarLabel_1").GetComponent<Text>(); // 실제 첫 포탑 이름 글자
             Require(rowLabel.alignment == TextAnchor.MiddleCenter && rowLabel.fontSize >= 22 && !rowLabel.text.Contains("\n") && !rowLabel.text.Contains("기본 공격"), "Turret name is not centered or still shows base attack details."); // 실제 가운데 정렬과 공격 상세 제거 확인
             Require(TextValue("SidebarLabel_1").Contains("★2") && Icon("SidebarWeapon_2") == null && !TextValue("SidebarAttribute_0").Contains("2단계"), "Merge grade or synergy did not update."); // 실제 합성 등급과 단계 갱신 확인
-            Require(weapons.TryEquipAt(1, fire) && Icon("SidebarWeapon_2") == fire.Icon && TextValue("SidebarLabel_2").Contains("화염"), "Replacement turret image or attribute mismatch."); // 실제 교체 아이콘과 속성 확인
+            Require(weapons.TryEquipAt(1, fire) && Icon("SidebarWeapon_2") == fire.Artwork && TextValue("SidebarLabel_2").Contains("화염"), "Replacement turret image or attribute mismatch."); // 교체 포탑의 장착 그림과 속성 확인
             WeaponAttributeCombatEffects effects = weapons.AttributeCombatEffects; // 실제 전투 속성 효과 설정
             Require(effects != null, "속성 조합 전투 설정 누락"); // 실제 반응 수치 구성 확인
             SetReactionFloat(effects, "corrosiveBurnDuration", 4.5f); // 실제 지속 피해 시간 시험값
@@ -210,17 +210,19 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             Click("SidebarInfoCloseButton"); // 실제 몸통 목록 복귀
             Require(Visible("SidebarRow_1") && !Visible("SidebarReactionPanel"), "몸통 목록 복귀 실패"); // 실제 정보 패널 닫기 확인
             Require(body.TryGainBodyFromLevelUp() && Visible("SidebarRow_4"), "Growth row did not appear."); // 실제 몸통 성장 행 확인
-            Require(weapons.TryEquipAt(3, fire) && Icon("SidebarWeapon_4") == fire.Icon, "Tail turret image mismatch."); // 실제 꼬리 쪽 포탑 확인
+            Require(weapons.TryEquipAt(3, fire) && Icon("SidebarWeapon_4") == fire.Artwork, "Tail turret image mismatch."); // 꼬리 쪽 포탑의 장착 그림 확인
             Require(body.TryRemoveBody() && !Visible("SidebarRow_4"), "Lost body row remained visible."); // 실제 몸통 손실 행 제거
             Require(body.TryRepairBody() && Visible("SidebarRow_4") && Icon("SidebarWeapon_4") == null, "Repaired body slot was not empty."); // 실제 복구 행과 빈 슬롯 확인
-            while (body.CurrentBodyCount < 20) // 실제 절대 몸통 상한까지 성장
+            while (body.CurrentBodyCount < 10) // 몸통 열 칸까지 성장
             {
                 Require(body.TryGainBodyFromLevelUp(), "Could not grow to maximum body count."); // 실제 성장 성공 확인
             }
-            Require(Visible("SidebarRow_20") && weapons.TryEquipAt(19, fire) && Icon("SidebarWeapon_20") == fire.Icon, "Twentieth body turret was not displayed."); // 실제 20번 몸통 아이콘 확인
-            RectTransform lastRow = (RectTransform)GameObject.Find("SidebarRow_20").transform; // 실제 마지막 몸통 행
+            Require(body.MaximumBodyCount == 10 && weapons.SlotCount == 10 && !body.TryGainBodyFromLevelUp() && sideRect.Find("SidebarRow_11") == null, "몸통 또는 우측 패널이 열 칸 상한을 넘었습니다."); // 몸통과 포탑 슬롯의 절대 상한 확인
+            Require(Visible("SidebarRow_10") && weapons.TryEquipAt(9, fire) && Icon("SidebarWeapon_10") == fire.Artwork, "10번 몸통 포탑 표시 누락"); // 열 번째 몸통의 장착 그림 확인
+            RectTransform lastRow = (RectTransform)GameObject.Find("SidebarRow_10").transform; // 실제 마지막 몸통 행
             Require(lastRow.anchorMin.y >= 0f && lastRow.anchorMax.y <= 1f, "Last body row exceeds sidebar bounds."); // 실제 마지막 행 표시 영역 확인
-            Require(body.TryRemoveBody() && !Visible("SidebarRow_20") && body.TryRepairBody() && Visible("SidebarRow_20") && Icon("SidebarWeapon_20") == null, "Twentieth body loss or repair failed."); // 실제 마지막 몸통 손실과 빈 복구 확인
+            Require(lastRow.anchorMax.y - lastRow.anchorMin.y > 0.06f, "열 칸에 맞춘 몸통 행 확대 누락"); // 마지막 행의 확대 높이 확인
+            Require(body.TryRemoveBody() && !Visible("SidebarRow_10") && body.TryRepairBody() && Visible("SidebarRow_10") && Icon("SidebarWeapon_10") == null, "열 번째 몸통의 손실 또는 복구 실패"); // 실제 마지막 몸통 손실과 빈 복구 확인
             for (int index = 3; index < 10; index++) // 실제 물리 여덟 개 장착 준비
             { // 반복 시작
                 Require(weapons.TryEquipAt(index, blade), "고단계 물리 포탑 장착 실패: " + index); // 실제 물리 속성 수 증가
