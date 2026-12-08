@@ -157,7 +157,7 @@ namespace ProjectEpsilon.Debugging // 디버그 영역
         { // 함수 시작
             if (bodyManager == null || weaponManager == null || selectedWeapon == null || fallbackWeapon == null) // 필수 참조 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] Attribute debug references are missing for " + label + "."); // 누락 경고 출력
+                Debug.LogWarning("[뱀 서바이벌] Attribute debug references are missing for " + label + "."); // 누락 경고 출력
                 return; // 구성 중단
             } // 조건 종료
 
@@ -182,11 +182,11 @@ namespace ProjectEpsilon.Debugging // 디버그 영역
 
             if (availableAttributeCount != targetCount) // 요청 개수 충족 여부 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] " + label + " synergy debug requested ×" + targetCount + ", applied ×" + availableAttributeCount + "."); // 부분 적용 경고 출력
+                Debug.LogWarning("[뱀 서바이벌] " + label + " synergy debug requested ×" + targetCount + ", applied ×" + availableAttributeCount + "."); // 부분 적용 경고 출력
                 return; // 처리 종료
             } // 조건 종료
 
-            Debug.Log("[Project Epsilon] " + label + " synergy debug ×" + availableAttributeCount + " applied."); // 실제 적용 결과 출력
+            Debug.Log("[뱀 서바이벌] " + label + " synergy debug ×" + availableAttributeCount + " applied."); // 실제 적용 결과 출력
         } // 함수 종료
     } // 형식 종료
 } // 이름 공간 종료

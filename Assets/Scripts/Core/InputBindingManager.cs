@@ -286,7 +286,7 @@ namespace ProjectEpsilon.Core // 프로젝트 기능 영역
             catch (Exception exception) // 대상 오류 처리
             { // 조건 시작
                 Debug.LogWarning( // 대상 호출 시작
-                    $"[Project Epsilon] 저장된 키 설정을 불러오지 못했습니다. 기본값을 사용합니다.\n{exception.Message}" // 프로젝트 처리
+                    $"[뱀 서바이벌] 저장된 키 설정을 불러오지 못했습니다. 기본값을 사용합니다.\n{exception.Message}" // 프로젝트 처리
                 ); // 앞선 항목 종료
 
                 PlayerPrefs.DeleteKey(BindingPreferencesKey); // 플레이어·키 기능 실행

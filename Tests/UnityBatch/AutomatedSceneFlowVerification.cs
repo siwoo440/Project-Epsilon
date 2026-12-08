@@ -98,8 +98,9 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             MetaProgressionController menuMeta = MetaProgressionController.Instance; // 실제 메뉴 진행 관리자
             typeof(MetaProgressionController).GetProperty("Service").SetValue(menuMeta, new MetaProgressionService(new PlayerPrefsMetaStorage("ProjectEpsilon.MetaProgress.v1"))); // 실제 초기 저장 서비스 재연결
             Require(SceneManager.GetActiveScene().path == SceneFrontendContext.MainMenuPath && Button("FrontendStartButton") != null, "Main menu did not initialize."); // 실제 메인 메뉴 확인
-            Text menuTitle = GameObject.Find("FrontendTitle")?.GetComponent<Text>(); // 실제 메인 메뉴 제목
-            Require(menuTitle != null && menuTitle.text == "뱀 서바이벌", "메인 메뉴 제목이 뱀 서바이벌과 일치하지 않습니다."); // 게임 표시 이름 검증
+            Image menuTitle = GameObject.Find("FrontendTitle")?.GetComponent<Image>(); // 실제 메인 메뉴 제목 이미지
+            Require(menuTitle != null && menuTitle.sprite != null && menuTitle.sprite.name == "SnakeSurvivalTitle" && menuTitle.preserveAspect && !menuTitle.raycastTarget, "메인 메뉴의 뱀 서바이벌 타이틀 이미지가 올바르게 연결되지 않았습니다."); // 타이틀 그림·비율·입력 방해 여부
+            Require(GameObject.Find("FrontendSubtitle") == null, "메인 메뉴에서 이전 부제목이 삭제되지 않았습니다."); // 이전 안내 문구 제거 확인
             CanvasScaler menuScaler = GameObject.Find("RunFrontendCanvas")?.GetComponent<CanvasScaler>(); // 분리된 메인 메뉴의 배율 설정
             Require(menuScaler != null && menuScaler.referenceResolution == new Vector2(1920f, 1080f) && menuScaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand, "Menu canvas can crop fixed-position controls."); // 메뉴 기준 해상도와 잘림 방지 검증
             VerifyPersonalBests(); // 최고점 저장 규칙 확인

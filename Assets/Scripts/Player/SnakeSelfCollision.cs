@@ -152,7 +152,7 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
                 if (!reportedMissingResolver) // 누락 오류 중복 확인
                 { // 조건 시작
                     reportedMissingResolver = true; // 누락 오류 기록 상태
-                    Debug.LogError("[Project Epsilon] 자기 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
+                    Debug.LogError("[뱀 서바이벌] 자기 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
                 } // 조건 종료
                 if (!requireStillTouching || IsStillTouching(segment)) // 유예 접촉의 현재 겹침 확인
                 { // 조건 시작

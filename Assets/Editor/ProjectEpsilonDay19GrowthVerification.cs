@@ -23,7 +23,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
                 bodies.RemoveBodies(1); // 몸통 손실
                 Require(bodies.TryGainBodyFromLevelUp(), "성장 실패"); // 성장 실행
                 Require(bodies.CurrentBodyCount == 3 && bodies.EarnedBodyCount == 4, "손실 후 성장"); // 현재 수와 성장 상한 확인
-                Debug.Log("[Project Epsilon] Day19 growth verification passed."); // 성공 기록
+                Debug.Log("[뱀 서바이벌] Day19 growth verification passed."); // 성공 기록
             } // 조건 종료
             finally // 임시 객체 정리
             { // 조건 시작

@@ -35,7 +35,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             Require(Array.IndexOf(choices, 2) >= 0, "선택 가능한 보상 누락"); // 막힌 선택 화면 방지
             VerifyDuplicateEliteDeath(); // 엘리트 중복 사망 검증
             VerifySettingsOrder(); // 설정 화면 표시 순서 검증
-            Debug.Log("[Project Epsilon] Elite reward verification passed."); // 성공 기록
+            Debug.Log("[뱀 서바이벌] Elite reward verification passed."); // 성공 기록
         } // 함수 종료
 
         private static void VerifySettingsOrder() // 설정 화면 겹침 검증

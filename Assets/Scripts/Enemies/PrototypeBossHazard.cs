@@ -122,7 +122,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
                 SnakeExternalCollision resolver = player.GetComponent<SnakeExternalCollision>(); // 기존 물리 충돌 처리기
                 if (resolver == null || !resolver.isActiveAndEnabled) // 실제 처리기 확인
                 { // 조건 시작
-                    Debug.LogError("[Project Epsilon] 보스 위험 구역 충돌 처리기가 없습니다."); // 처리 누락 기록
+                    Debug.LogError("[뱀 서바이벌] 보스 위험 구역 충돌 처리기가 없습니다."); // 처리 누락 기록
                     return; // 처리기 없는 피해 방지
                 } // 조건 종료
                 resolver.QueueHealthDamage(health, damage, DamageOrigin.BossHazard); // 기존 물리 우선순위에 피해 예약

@@ -30,7 +30,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
             EditorApplication.delayCall += RunAutoSetup; // 자동 구성 예약
         } // 함수 종료
 
-        [MenuItem("Project Epsilon/Day 18/Run Setup")] // 수동 실행 메뉴
+        [MenuItem("뱀 서바이벌/Day 18/Run Setup")] // 수동 실행 메뉴
         public static void RunSetupFromMenu() // 메뉴 실행 처리
         { // 함수 시작
             RunSetup(true); // 강제 구성 실행
@@ -51,7 +51,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         { // 함수 시작
             if (!File.Exists(GameScenePath)) // 게임 Scene 존재 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] Game Scene이 없어 Day18 구성을 건너뜁니다."); // Scene 누락 경고
+                Debug.LogWarning("[뱀 서바이벌] Game Scene이 없어 Day18 구성을 건너뜁니다."); // Scene 누락 경고
                 return; // 구성 중단
             } // 조건 종료
 
@@ -86,13 +86,13 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         { // 함수 시작
             if (!scene.IsValid() || !scene.isLoaded) // Scene 유효성 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] Game Scene이 유효하지 않아 Day18 구성을 중단합니다."); // Scene 오류 출력
+                Debug.LogError("[뱀 서바이벌] Game Scene이 유효하지 않아 Day18 구성을 중단합니다."); // Scene 오류 출력
                 return; // 구성 중단
             } // 조건 종료
 
             if (scene.isDirty) // 사용자 미저장 변경 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] Game Scene에 미저장 변경이 있어 Day18 구성을 보류합니다. 먼저 Scene을 저장하세요."); // 변경 보호 경고
+                Debug.LogWarning("[뱀 서바이벌] Game Scene에 미저장 변경이 있어 Day18 구성을 보류합니다. 먼저 Scene을 저장하세요."); // 변경 보호 경고
                 return; // 자동 덮어쓰기 방지
             } // 조건 종료
 
@@ -100,7 +100,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 
             if (!context.HasRequiredReferences) // 필수 참조 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] Day17 기반 참조 또는 Holy·Dark Debug Data가 없어 Day18 구성을 중단합니다."); // 기반 누락 오류
+                Debug.LogError("[뱀 서바이벌] Day17 기반 참조 또는 Holy·Dark Debug Data가 없어 Day18 구성을 중단합니다."); // 기반 누락 오류
                 return; // 구성 중단
             } // 조건 종료
 
@@ -125,14 +125,14 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 
             if (!ProjectEpsilonDay18SetupRules.CanCleanupLegacySetup(sceneSaved, baselineValid, day18Valid)) // 완료 조건 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] Day17 보존, Day18 참조 또는 Scene 저장 검증에 실패해 Day17 Setup을 유지합니다."); // 검증 실패 오류
+                Debug.LogError("[뱀 서바이벌] Day17 보존, Day18 참조 또는 Scene 저장 검증에 실패해 Day17 Setup을 유지합니다."); // 검증 실패 오류
                 return; // 삭제와 완료 처리 중단
             } // 조건 종료
 
             CleanupLegacySetup(); // 전체 검증 성공 후 Day17 Setup 삭제
             AssetDatabase.SaveAssets(); // 에셋 저장
             AssetDatabase.Refresh(); // 에셋 목록 갱신
-            Debug.Log("[Project Epsilon] Day18 Holy and Dark setup complete."); // 완료 로그 출력
+            Debug.Log("[뱀 서바이벌] Day18 Holy and Dark setup complete."); // 완료 로그 출력
         } // 함수 종료
 
         private static Day18Context BuildContext(Scene scene) // Scene 참조 수집

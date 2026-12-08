@@ -2,7 +2,7 @@ using UnityEngine; // Unity 데이터 기능
 
 namespace ProjectEpsilon.World // 맵 영역
 { // 이름 공간 시작
-    [CreateAssetMenu(fileName = "PrototypeMapProfile", menuName = "Project Epsilon/Prototype Map")] // 맵 데이터 생성 메뉴
+    [CreateAssetMenu(fileName = "PrototypeMapProfile", menuName = "뱀 서바이벌/Prototype Map")] // 맵 데이터 생성 메뉴
     public sealed class PrototypeMapProfile : ScriptableObject // 맵별 시험 데이터
     { // 형식 시작
         [SerializeField] private string displayName = "평원"; // 시작 화면 맵 이름

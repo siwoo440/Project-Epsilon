@@ -124,7 +124,7 @@ namespace ProjectEpsilon.Player // 플레이어 영역
                 return; // 반복 기록 방지
             } // 조건 종료
             reportedFailure = true; // 오류 기록 상태 저장
-            Debug.LogError("[Project Epsilon] 물리 스텝 충돌 우선순위를 적용할 수 없어 즉시 판정으로 대체합니다. " + reason); // 처리 한계 알림
+            Debug.LogError("[뱀 서바이벌] 물리 스텝 충돌 우선순위를 적용할 수 없어 즉시 판정으로 대체합니다. " + reason); // 처리 한계 알림
         } // 함수 종료
     } // 형식 종료
 } // 이름 공간 종료

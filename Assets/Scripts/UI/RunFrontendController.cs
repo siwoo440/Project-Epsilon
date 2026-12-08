@@ -115,7 +115,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
                 startingWeapons?.RefreshStartingDisplay(); // 실제 캐릭터의 시작 후보 갱신
                 if (!mapApplied || startingWeapons == null || !startingWeapons.IsSelecting) // 실제 맵과 시작 카드 확인
                 { // 조건 시작
-                    Debug.LogError("[Project Epsilon] 선택한 맵 또는 시작 포탑 카드를 준비하지 못했습니다."); // 실제 출격 오류 표시
+                    Debug.LogError("[뱀 서바이벌] 선택한 맵 또는 시작 포탑 카드를 준비하지 못했습니다."); // 실제 출격 오류 표시
                 } // 조건 종료
                 return; // 실제 분리 씬 출격 처리 완료
             } // 조건 종료
@@ -294,22 +294,33 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
                 image.texture = background; // 실제 생성 이미지 적용
                 image.raycastTarget = false; // 실제 버튼 입력 방해 방지
             } // 조건 종료
-            Label(panel, "FrontendTitle", "뱀 서바이벌", new Vector2(500f, 425f), new Vector2(820f, 100f), 56); // 오른쪽 주 메뉴 제목
-            Label(panel, "FrontendSubtitle", "생존  /  성장  /  진화", new Vector2(500f, 355f), new Vector2(820f, 55f), 26); // 오른쪽 주 메뉴 안내
-            CreateButton(panel, "FrontendStartButton", "시작", new Vector2(500f, 140f), new Vector2(460f, 86f), GoToPreparation); // 실제 캐릭터 선택 진입
-            Button growth = CreateButton(panel, "FrontendGrowthButton", "영구 성장", new Vector2(500f, 35f), new Vector2(460f, 86f), () => MetaProgressionController.Instance?.Menu?.Open()); // 실제 성장 메뉴 진입
+            Sprite titleArtwork = Resources.Load<Sprite>("UI/SnakeSurvivalTitle"); // 투명 배경의 게임 제목 스프라이트
+            Vector2 titlePosition = new Vector2(568f, 289f); // 스크린샷의 빨간 제목 영역 중앙
+            if (titleArtwork != null) // 제목 그림 연결 확인
+            { // 조건 시작
+                Preview(panel, "FrontendTitle", titleArtwork, titlePosition, new Vector2(680f, 210f)); // 빨간 영역 안에 맞춘 게임 타이틀
+            } // 조건 종료
+            else // 리소스 누락 시 읽을 수 있는 제목 표시
+            { // 조건 시작
+                Label(panel, "FrontendTitle", "뱀 서바이벌", titlePosition, new Vector2(680f, 100f), 56); // 이미지 누락 시 제목 보존
+            } // 조건 종료
+            bool hasCatalog = sceneContext?.TurretCatalog != null; // 포탑 도감을 포함한 버튼 수
+            float firstButtonY = hasCatalog ? 56f : 14f; // 초록 영역에 맞춘 첫 번째 버튼 높이
+            Vector2 buttonSize = new Vector2(480f, 72f); // 초록 영역 너비와 버튼 간 간격 확보
+            Vector2 ButtonPosition(int row) => new Vector2(592f, firstButtonY - row * 84f); // 초록 영역 중앙과 행 간격
+            CreateButton(panel, "FrontendStartButton", "시작", ButtonPosition(0), buttonSize, GoToPreparation); // 실제 캐릭터 선택 진입
+            Button growth = CreateButton(panel, "FrontendGrowthButton", "영구 성장", ButtonPosition(1), buttonSize, () => MetaProgressionController.Instance?.Menu?.Open()); // 실제 성장 메뉴 진입
             growth.interactable = MetaProgressionController.Instance != null && MetaProgressionController.Instance.Service != null && MetaProgressionController.Instance.Service.FinishedFirstRun && MetaProgressionController.Instance.Service.IsAvailable; // 실제 첫 런 해금 확인
-            CreateButton(panel, "FrontendSettingsButton", "설정", new Vector2(500f, -70f), new Vector2(460f, 86f), () => OpenSettings(FrontendStage.Main)); // 실제 설정 진입
-            bool hasCatalog = sceneContext?.TurretCatalog != null; // 메인 메뉴의 도감 목록 연결 여부
+            CreateButton(panel, "FrontendSettingsButton", "설정", ButtonPosition(2), buttonSize, () => OpenSettings(FrontendStage.Main)); // 실제 설정 진입
             if (hasCatalog) // 도감 목록 연결 확인
             { // 조건 시작
-                CreateButton(panel, "FrontendTurretCatalogButton", "포탑 도감", new Vector2(500f, -175f), new Vector2(460f, 86f), () => Show(FrontendStage.TurretCatalog)); // 메인 메뉴의 도감 진입
+                CreateButton(panel, "FrontendTurretCatalogButton", "포탑 도감", ButtonPosition(3), buttonSize, () => Show(FrontendStage.TurretCatalog)); // 메인 메뉴의 도감 진입
             } // 조건 종료
-            CreateButton(panel, "FrontendQuitButton", "종료", new Vector2(500f, hasCatalog ? -280f : -175f), new Vector2(460f, 86f), Application.Quit); // 도감 배치에 맞춘 종료 버튼
+            CreateButton(panel, "FrontendQuitButton", "종료", ButtonPosition(hasCatalog ? 4 : 3), buttonSize, Application.Quit); // 버튼 수에 맞춘 종료 위치
             MetaProgressionController meta = MetaProgressionController.Instance; // 실제 성장 저장 관리자
             if (meta == null || meta.Service == null || !meta.Service.IsAvailable) // 성장 저장 오류 확인
             { // 조건 시작
-                Label(panel, "FrontendGrowthError", "성장 저장을 사용할 수 없습니다", new Vector2(500f, -365f), new Vector2(800f, 55f), 26); // 저장 오류 안내 유지
+                Label(panel, "FrontendGrowthError", "성장 저장을 사용할 수 없습니다", new Vector2(592f, -365f), new Vector2(800f, 55f), 26); // 버튼 아래 저장 오류 안내
             } // 조건 종료
         } // 함수 종료
         private void BuildTurretCatalog() // 속성별 포탑 목록과 등급 상세 구성
@@ -662,7 +673,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
             } // 조회 종료
             catch (Exception error) // 저장 상태 오류 확인
             { // 실패 시작
-                Debug.LogWarning("[Project Epsilon] 안내 상태를 읽지 못했습니다: " + error.Message); // 저장 오류 기록
+                Debug.LogWarning("[뱀 서바이벌] 안내 상태를 읽지 못했습니다: " + error.Message); // 저장 오류 기록
                 return false; // 저장 오류 시 전투 차단 방지
             } // 실패 종료
         } // 함수 종료
@@ -721,7 +732,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
             } // 저장 종료
             catch (Exception error) // 저장 실패 확인
             { // 실패 시작
-                Debug.LogWarning("[Project Epsilon] 안내 완료를 저장하지 못했습니다: " + error.Message); // 저장 오류 기록
+                Debug.LogWarning("[뱀 서바이벌] 안내 완료를 저장하지 못했습니다: " + error.Message); // 저장 오류 기록
             } // 실패 종료
             GameManager game = GameManager.Instance; // 현재 게임 관리자
             if (tutorialOwnsPause && game != null && game.IsPaused) // 안내가 시작한 정지 확인

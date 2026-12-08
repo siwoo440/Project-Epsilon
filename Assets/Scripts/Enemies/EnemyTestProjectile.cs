@@ -110,7 +110,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
             } // 조건 종료
             else // 충돌 처리기 부재
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 투사체 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
+                Debug.LogError("[뱀 서바이벌] 투사체 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
                 health.TakeDamage(damage, origin); // 기존 즉시 피해 대체
             } // 조건 종료
             Destroy(gameObject); // 명중 투사체 제거

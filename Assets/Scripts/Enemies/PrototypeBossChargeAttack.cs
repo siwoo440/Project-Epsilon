@@ -194,7 +194,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
             SnakeExternalCollision resolver = player.GetComponent<SnakeExternalCollision>(); // 실제 물리 충돌 처리기
             if (resolver == null || !resolver.isActiveAndEnabled) // 실제 처리기 누락 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 보스 돌진 충돌 처리기가 없습니다."); // 충돌 처리 누락 기록
+                Debug.LogError("[뱀 서바이벌] 보스 돌진 충돌 처리기가 없습니다."); // 충돌 처리 누락 기록
                 return; // 처리기 없는 피해 방지
             } // 조건 종료
             if (cutAttack) // 예고된 절단 돌진 확인

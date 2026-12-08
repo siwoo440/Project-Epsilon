@@ -52,12 +52,12 @@ namespace ProjectEpsilon.Debugging // Debug 영역
 
             if (statuses == null) // 대상 없음 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] Day16 slow debug target not found."); // 대상 누락 경고
+                Debug.LogWarning("[뱀 서바이벌] Day16 slow debug target not found."); // 대상 누락 경고
                 return; // 적용 중단
             } // 조건 종료
 
             statuses.ApplySlow(1, 0.5f, 3f); // 50퍼센트 감속 적용
-            Debug.Log("[Project Epsilon] Day16 slow 50% for 3 seconds applied."); // 적용 로그 출력
+            Debug.Log("[뱀 서바이벌] Day16 slow 50% for 3 seconds applied."); // 적용 로그 출력
         } // 함수 종료
 
         private void ApplyStopToClosest() // 가까운 적 정지 적용
@@ -66,12 +66,12 @@ namespace ProjectEpsilon.Debugging // Debug 영역
 
             if (statuses == null) // 대상 없음 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] Day16 stop debug target not found."); // 대상 누락 경고
+                Debug.LogWarning("[뱀 서바이벌] Day16 stop debug target not found."); // 대상 누락 경고
                 return; // 적용 중단
             } // 조건 종료
 
             statuses.ApplyStop(1, 1f); // 1초 정지 적용
-            Debug.Log("[Project Epsilon] Day16 stop for 1 second applied."); // 적용 로그 출력
+            Debug.Log("[뱀 서바이벌] Day16 stop for 1 second applied."); // 적용 로그 출력
         } // 함수 종료
 
         private void ClearAllStatuses() // 전체 상태 해제
@@ -83,7 +83,7 @@ namespace ProjectEpsilon.Debugging // Debug 영역
                 allStatuses[index].ClearAll(); // 대상 상태 해제
             } // 반복 종료
 
-            Debug.Log("[Project Epsilon] Day16 cleared statuses from " + allStatuses.Length + " targets."); // 해제 결과 출력
+            Debug.Log("[뱀 서바이벌] Day16 cleared statuses from " + allStatuses.Length + " targets."); // 해제 결과 출력
         } // 함수 종료
 
         private WeaponTargetStatusController FindClosestStatuses() // 가까운 상태 관리자 조회

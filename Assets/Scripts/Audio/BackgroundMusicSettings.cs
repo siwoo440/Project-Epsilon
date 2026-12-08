@@ -1,7 +1,7 @@
 using UnityEngine; // Unity 음원 데이터
 namespace ProjectEpsilon.Audio // 게임 소리 영역
 { // 영역 시작
-    [CreateAssetMenu(menuName = "Project Epsilon/Background Music Settings")] // 배경음 데이터 생성
+    [CreateAssetMenu(menuName = "뱀 서바이벌/Background Music Settings")] // 배경음 데이터 생성
     public sealed class BackgroundMusicSettings : ScriptableObject // 교체 가능한 배경음 설정
     { // 데이터 시작
         [SerializeField] private AudioClip menu; // 메뉴 임시 배경음

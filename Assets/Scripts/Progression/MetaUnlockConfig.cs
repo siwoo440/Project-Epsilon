@@ -2,7 +2,7 @@ using UnityEngine; // Unity 데이터 기능
 
 namespace ProjectEpsilon.Progression // 영구 성장 영역
 { // 이름 공간 시작
-    [CreateAssetMenu(fileName = "PrototypeMetaUnlockConfig", menuName = "Project Epsilon/Meta Unlock Config")] // 시험 설정 에셋 메뉴
+    [CreateAssetMenu(fileName = "PrototypeMetaUnlockConfig", menuName = "뱀 서바이벌/Meta Unlock Config")] // 시험 설정 에셋 메뉴
     public sealed class MetaUnlockConfig : ScriptableObject // 미정 해금 대상 시험 설정
     { // 형식 시작
         [SerializeField] private string firstBossCharacterId = "mobile"; // 평원 보상 캐릭터 임시 대상

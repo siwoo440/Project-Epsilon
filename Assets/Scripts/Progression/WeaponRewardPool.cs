@@ -28,7 +28,7 @@ namespace ProjectEpsilon.Progression // 프로젝트 기능 영역
 
     [CreateAssetMenu( // 생성 설정
         fileName = "WeaponRewardPool", // 파일·이름 값 설정
-        menuName = "Project Epsilon/Progression/Weapon Reward Pool" // 이름·프로젝트 값 설정
+        menuName = "뱀 서바이벌/Progression/Weapon Reward Pool" // 이름·프로젝트 값 설정
     )] // 대상 처리
     public sealed class WeaponRewardPool : ScriptableObject // 포탑·보상 자료 구조
     { // 형식 시작

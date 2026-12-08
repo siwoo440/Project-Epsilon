@@ -259,7 +259,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             int accountLevelBefore = Service.AccountLevel; // 저장 전 실제 계정 레벨
             if (!Service.TryCompleteRun(runId, pendingSeconds, kills, elites, pendingBoss, pendingMap, pendingCharacterId, CurrentScore)) // 최고점과 보상의 동시 저장 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 런 보상을 저장하지 못했습니다. 재시도 전 기록을 유지합니다."); // 저장 실패 알림
+                Debug.LogError("[뱀 서바이벌] 런 보상을 저장하지 못했습니다. 재시도 전 기록을 유지합니다."); // 저장 실패 알림
                 return false; // 저장 전 종료 확정 차단
             } // 조건 종료
             LastAward = Math.Max(0, Service.Cores - before); // 실제 지급된 코어

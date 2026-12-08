@@ -254,7 +254,7 @@ namespace ProjectEpsilon.Progression // 프로젝트 기능 영역
             if (currentCandidates.Count <= 0) // 현재·후보 조건 확인
             { // 조건 시작
                 Debug.LogWarning( // 대상 호출 시작
-                    "[Project Epsilon] 사용 가능한 무기 후보가 없어 레벨업 보상을 건너뜁니다." // 프로젝트 경로 또는 문구 값
+                    "[뱀 서바이벌] 사용 가능한 무기 후보가 없어 레벨업 보상을 건너뜁니다." // 프로젝트 경로 또는 문구 값
                 ); // 앞선 항목 종료
 
                 experience?.CompletePendingLevelUp(); // 경험치·완료 기능 실행
@@ -396,7 +396,7 @@ namespace ProjectEpsilon.Progression // 프로젝트 기능 영역
             } // 조건 종료
             if (!weaponManager.AcquireWeapon(pendingWeapon.Weapon, pendingWeapon.Grade)) // 빈 슬롯 장착 확인
             { // 조건 시작
-                Debug.LogWarning("[Project Epsilon] 선택한 무기를 장착하지 못했습니다."); // 장착 실패 알림
+                Debug.LogWarning("[뱀 서바이벌] 선택한 무기를 장착하지 못했습니다."); // 장착 실패 알림
                 ShowCandidates(); // 후보 재선택
                 return; // 확정 방지
             } // 조건 종료

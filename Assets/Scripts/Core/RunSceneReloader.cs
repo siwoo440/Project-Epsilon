@@ -125,7 +125,7 @@ namespace ProjectEpsilon.Core // 게임 공통 영역
             } // 예외 검사 종료
             catch (System.Exception error) // 실제 불러오기 실패 확인
             { // 예외 처리 시작
-                Debug.LogError("[Project Epsilon] 씬 로딩 실패: " + error.Message); // 실제 실패 원인 기록
+                Debug.LogError("[뱀 서바이벌] 씬 로딩 실패: " + error.Message); // 실제 실패 원인 기록
             } // 예외 처리 종료
             if (operation == null) // 실제 씬 작업 생성 확인
             { // 조건 시작

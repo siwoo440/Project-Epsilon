@@ -13,7 +13,7 @@ namespace ProjectEpsilon.Data // 프로젝트 기능 영역
         DarkSpecialization // 암흑 처치 회복 강화
     } // 형식 종료
 
-    [CreateAssetMenu(fileName = "CharacterData", menuName = "Project Epsilon/Data/Character")] // 생성·파일 설정
+    [CreateAssetMenu(fileName = "CharacterData", menuName = "뱀 서바이벌/Data/Character")] // 생성·파일 설정
     public sealed class CharacterData : ScriptableObject // 캐릭터·데이터 자료 구조
     { // 형식 시작
         [Header("Identity")] // 대상 설정

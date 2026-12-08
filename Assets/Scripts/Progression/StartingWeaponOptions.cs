@@ -3,7 +3,7 @@ using UnityEngine; // 유니티 구성
 
 namespace ProjectEpsilon.Progression // 게임 진행 영역
 { // 이름 공간 시작
-    [CreateAssetMenu(fileName = "StartingWeaponOptions", menuName = "Project Epsilon/Progression/Starting Weapon Options")] // 시작 후보 데이터 생성
+    [CreateAssetMenu(fileName = "StartingWeaponOptions", menuName = "뱀 서바이벌/Progression/Starting Weapon Options")] // 시작 후보 데이터 생성
     public sealed class StartingWeaponOptions : ScriptableObject // 시작 후보 데이터
     { // 형식 시작
         [SerializeField] private WeaponData[] weapons = new WeaponData[3]; // 임시 무기 후보

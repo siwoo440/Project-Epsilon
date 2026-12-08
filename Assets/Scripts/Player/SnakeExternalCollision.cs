@@ -286,7 +286,7 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
                 nextObstacleContactAllowedTime = Time.time + Mathf.Max(0f, obstacleRecoveryGrace); // 장애물 재접촉 유예 시작
                 return; // 안전 위치 확정
             } // 조건 종료
-            Debug.LogWarning("[Project Epsilon] 겹친 장애물에서 안전한 위치를 찾지 못했습니다."); // 해결 불가 상태 기록
+            Debug.LogWarning("[뱀 서바이벌] 겹친 장애물에서 안전한 위치를 찾지 못했습니다."); // 해결 불가 상태 기록
         } // 함수 종료
 
         private bool IsObstacleFree(Vector2 position, float rotation, ContactFilter2D filter) // 후보 위치의 장애물 겹침 확인
@@ -522,7 +522,7 @@ namespace ProjectEpsilon.Player // 프로젝트 기능 영역
                 return; // 중복 기록 방지
             } // 조건 종료
             reportedFallback = true; // 오류 기록 상태 저장
-            Debug.LogError("[Project Epsilon] 충돌 처리기가 물리 스텝에 등록되지 않아 우선순위가 보장되지 않습니다."); // 즉시 판정 한계 알림
+            Debug.LogError("[뱀 서바이벌] 충돌 처리기가 물리 스텝에 등록되지 않아 우선순위가 보장되지 않습니다."); // 즉시 판정 한계 알림
         } // 함수 종료
 
         public bool TryApplyEnemyDirectContact() // 시도·적용 기능 선언

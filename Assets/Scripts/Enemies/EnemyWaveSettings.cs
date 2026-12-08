@@ -49,7 +49,7 @@ namespace ProjectEpsilon.Enemies // 적 출현 영역
         } // 함수 종료
     } // 형식 종료
 
-    [CreateAssetMenu(menuName = "Project Epsilon/Enemy Wave Settings")] // 출현 데이터 생성 메뉴
+    [CreateAssetMenu(menuName = "뱀 서바이벌/Enemy Wave Settings")] // 출현 데이터 생성 메뉴
     public sealed class EnemyWaveSettings : ScriptableObject // 조정 가능한 출현 구간 데이터
     { // 형식 시작
         [SerializeField, Min(1f)] private float statGrowthMultiplier = 1f; // 시간에 따른 능력치 증가량 배율

@@ -14,14 +14,14 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 { // 이름 공간 시작
     public static class ProjectEpsilonDay19MergeVerification // 합성 입력 검증
     { // 형식 시작
-        [MenuItem("Project Epsilon/Day 19/Verify Merge Controls")] // 검증 메뉴
+        [MenuItem("뱀 서바이벌/Day 19/Verify Merge Controls")] // 검증 메뉴
         public static void Run() // 검증 실행
         { // 함수 시작
             VerifyMergeMovementSpeed(); // 합성 이동 속도 검증
             VerifyDefaultBoostBinding(); // 가속 입력 검증
             VerifyMergeUpgradeAndSynergy(); // 합성 강화 및 시너지 검증
             VerifyFullSlotSelection(); // 가득 찬 슬롯 선택 검증
-            Debug.Log("[Project Epsilon] Day19 merge controls verification passed."); // 검증 성공 기록
+            Debug.Log("[뱀 서바이벌] Day19 merge controls verification passed."); // 검증 성공 기록
         } // 함수 종료
 
         private static void VerifyMergeMovementSpeed() // 합성 이동 중복 감속 검증
@@ -135,7 +135,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         { // 함수 시작
             if (!condition) // 실패 조건 확인
             { // 조건 시작
-                throw new InvalidOperationException("[Project Epsilon] Day19 merge verification failed: " + message); // 실패 예외 전달
+                throw new InvalidOperationException("[뱀 서바이벌] Day19 merge verification failed: " + message); // 실패 예외 전달
             } // 조건 종료
         } // 함수 종료
     } // 형식 종료

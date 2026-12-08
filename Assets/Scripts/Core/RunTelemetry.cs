@@ -454,12 +454,12 @@ namespace ProjectEpsilon.Recording // 전투 기록 영역
                 string path = Path.Combine(directory, "run_" + recording.runId + ".json"); // 실제 고유 기록 경로
                 File.WriteAllText(path, JsonUtility.ToJson(recording, true)); // 실제 JSON 파일 저장
                 LastSavedPath = path; // 실제 저장 완료 경로 기록
-                Debug.Log("[Project Epsilon] 전투 기록 저장 완료: " + path); // 실제 로컬 저장 결과
+                Debug.Log("[뱀 서바이벌] 전투 기록 저장 완료: " + path); // 실제 로컬 저장 결과
             } // 조건 종료
             catch (Exception error) // 실제 파일 저장 오류
             { // 조건 시작
                 LastError = error.Message; // 실제 기록 오류 보관
-                Debug.LogError("[Project Epsilon] 전투 기록 저장 실패: " + error.Message); // 실제 기록 오류 안내
+                Debug.LogError("[뱀 서바이벌] 전투 기록 저장 실패: " + error.Message); // 실제 기록 오류 안내
             } // 조건 종료
         } // 함수 종료
         private void Unsubscribe() // 실제 기록 이벤트 정리

@@ -13,7 +13,7 @@ namespace ProjectEpsilon.Audio // 게임 소리 영역
         public float Volume => Mathf.Clamp01(volume); // 안전한 개별 음량
         public float MinimumInterval => Mathf.Max(0f, minimumInterval); // 안전한 반복 간격
     } // 설정 종료
-    [CreateAssetMenu(menuName = "Project Epsilon/Gameplay Sound Settings")] // 음원 데이터 생성
+    [CreateAssetMenu(menuName = "뱀 서바이벌/Gameplay Sound Settings")] // 음원 데이터 생성
     public sealed class GameplaySoundSettings : ScriptableObject // 전투 효과음 데이터
     { // 데이터 시작
         [SerializeField] private GameplaySoundCue attack = new GameplaySoundCue(); // 포탑 공격음

@@ -8,12 +8,12 @@ namespace ProjectEpsilon.Editor // 편집기 영역
 { // 이름 공간 시작
     public static class ProjectEpsilonDay18Verification // Day18 통합 검증기
     { // 형식 시작
-        [MenuItem("Project Epsilon/Day 18/Run Verification")] // 수동 검증 메뉴
+        [MenuItem("뱀 서바이벌/Day 18/Run Verification")] // 수동 검증 메뉴
         public static void Run() // 전체 검증 실행
         { // 함수 시작
             VerifyShieldBreakEventOrder(); // 보호막 파괴 순서 검증
             VerifyDarkCursedKillRule(); // Dark 저주 처치 조건 검증
-            Debug.Log("[Project Epsilon] Day18 verification passed."); // 성공 로그 출력
+            Debug.Log("[뱀 서바이벌] Day18 verification passed."); // 성공 로그 출력
         } // 함수 종료
 
         private static void VerifyShieldBreakEventOrder() // 보호막 종료 순서 검증
@@ -49,7 +49,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         { // 함수 시작
             if (!condition) // 실패 조건 확인
             { // 조건 시작
-                throw new InvalidOperationException("[Project Epsilon] Day18 verification failed: " + message); // 검증 실패 예외
+                throw new InvalidOperationException("[뱀 서바이벌] Day18 verification failed: " + message); // 검증 실패 예외
             } // 조건 종료
         } // 함수 종료
     } // 형식 종료

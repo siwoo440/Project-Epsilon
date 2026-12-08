@@ -145,7 +145,7 @@ namespace ProjectEpsilon.Progression // 게임 진행 영역
             } // 조건 종료
             if (weaponManager == null || panel == null || options == null || options.Weapons == null || options.Weapons.Length != 3) // 필수 구성 및 후보 수 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 시작 무기 후보 3종과 선택 화면을 확인하세요."); // 구성 오류 알림
+                Debug.LogError("[뱀 서바이벌] 시작 무기 후보 3종과 선택 화면을 확인하세요."); // 구성 오류 알림
                 return; // 시작 상태 유지
             } // 조건 종료
             for (int index = 0; index < options.Weapons.Length; index++) // 후보 데이터 순회
@@ -154,7 +154,7 @@ namespace ProjectEpsilon.Progression // 게임 진행 영역
                 if (weapon == null) // 후보 누락 확인
                 { // 조건 시작
                     candidates.Clear(); // 불완전 후보 제거
-                    Debug.LogError("[Project Epsilon] 시작 무기 후보가 비어 있습니다."); // 누락 오류 알림
+                    Debug.LogError("[뱀 서바이벌] 시작 무기 후보가 비어 있습니다."); // 누락 오류 알림
                     return; // 시작 상태 유지
                 } // 조건 종료
                 for (int previous = 0; previous < index; previous++) // 이전 후보 순회
@@ -162,7 +162,7 @@ namespace ProjectEpsilon.Progression // 게임 진행 영역
                     if (options.Weapons[previous] == weapon) // 중복 무기 확인
                     { // 조건 시작
                         candidates.Clear(); // 잘못된 후보 제거
-                        Debug.LogError("[Project Epsilon] 시작 무기 후보가 중복되었습니다."); // 중복 오류 알림
+                        Debug.LogError("[뱀 서바이벌] 시작 무기 후보가 중복되었습니다."); // 중복 오류 알림
                         return; // 시작 상태 유지
                     } // 조건 종료
                 } // 반복 종료
@@ -216,7 +216,7 @@ namespace ProjectEpsilon.Progression // 게임 진행 영역
             } // 조건 종료
             if (weaponManager == null || weaponManager.SlotCount <= 0 || !weaponManager.TryEquipAt(0, candidates[index].Weapon, 1)) // 첫 몸통 장착 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 시작 무기를 첫 몸통에 장착하지 못했습니다."); // 장착 오류 알림
+                Debug.LogError("[뱀 서바이벌] 시작 무기를 첫 몸통에 장착하지 못했습니다."); // 장착 오류 알림
                 return; // 시작 상태 유지
             } // 조건 종료
             selected = true; // 중복 확정 방지

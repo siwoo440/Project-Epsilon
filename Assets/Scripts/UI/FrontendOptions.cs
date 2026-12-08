@@ -52,7 +52,7 @@ namespace ProjectEpsilon.UI // 화면 설정 영역
             catch (Exception error) // 실제 설정 오류 확인
             { // 조건 시작
                 IsAvailable = false; // 기존 설정 보존
-                Debug.LogError("[Project Epsilon] 화면 설정 복원 실패: " + error.Message); // 실제 오류 기록
+                Debug.LogError("[뱀 서바이벌] 화면 설정 복원 실패: " + error.Message); // 실제 오류 기록
             } // 조건 종료
         } // 함수 종료
         public bool Change(int volumeDelta, int shakeDelta, int resolutionDelta, bool toggleFullscreen) // 실제 설정 변경
@@ -76,7 +76,7 @@ namespace ProjectEpsilon.UI // 화면 설정 영역
             } // 조건 종료
             catch (Exception error) // 실제 저장 오류 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 화면 설정 저장 실패: " + error.Message); // 실제 오류 기록
+                Debug.LogError("[뱀 서바이벌] 화면 설정 저장 실패: " + error.Message); // 실제 오류 기록
                 return false; // 기존 설정 유지
             } // 조건 종료
         } // 함수 종료

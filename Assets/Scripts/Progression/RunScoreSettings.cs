@@ -2,7 +2,7 @@ using UnityEngine; // 유니티 설정 기능
 
 namespace ProjectEpsilon.Progression // 진행 설정 영역
 { // 영역 시작
-    [CreateAssetMenu(menuName = "Project Epsilon/Run Score Settings")] // 점수 설정 생성 메뉴
+    [CreateAssetMenu(menuName = "뱀 서바이벌/Run Score Settings")] // 점수 설정 생성 메뉴
     public sealed class RunScoreSettings : ScriptableObject // 전투 점수 시험 기준
     { // 설정 시작
         [SerializeField, Min(0)] private int experienceTarget; // 경험치 만점 기준, 0은 미정

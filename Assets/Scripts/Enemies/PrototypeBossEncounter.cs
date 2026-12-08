@@ -198,7 +198,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
             SnakeHealth health = FindFirstObjectByType<SnakeHealth>(); // 실제 공용 체력 조회
             if (player == null || body == null || health == null) // 필수 플레이어 구성 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 시험 보스 출현에 필요한 플레이어 구성이 없습니다."); // 구성 오류 기록
+                Debug.LogError("[뱀 서바이벌] 시험 보스 출현에 필요한 플레이어 구성이 없습니다."); // 구성 오류 기록
                 return; // 잘못된 출현 방지
             } // 조건 종료
             if (!TryFindSafeSpawn(player.transform.position, body, out Vector3 spawnPosition)) // 실제 보스 충돌 범위의 안전 후보 확인

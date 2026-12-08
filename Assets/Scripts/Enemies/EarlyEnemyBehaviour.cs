@@ -374,7 +374,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
                 return; // 중복 기록 방지
             } // 조건 종료
             reportedMissingResolver = true; // 오류 기록 상태 저장
-            Debug.LogError("[Project Epsilon] 적 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
+            Debug.LogError("[뱀 서바이벌] 적 충돌 처리기가 없어 충돌 우선순위가 보장되지 않습니다."); // 구성 누락 알림
         } // 함수 종료
         private bool IsPlayerPart(Collider2D other) // 플레이어 접촉 확인
         { // 함수 시작

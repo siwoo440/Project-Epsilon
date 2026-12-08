@@ -36,7 +36,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             } // 조건 종료
             catch (Exception error) // 실제 저장 오류 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 영구 저장 읽기 실패: " + error.Message); // 읽기 오류 기록
+                Debug.LogError("[뱀 서바이벌] 영구 저장 읽기 실패: " + error.Message); // 읽기 오류 기록
                 return false; // 기존 데이터 덮어쓰기 차단
             } // 조건 종료
         } // 함수 종료
@@ -50,7 +50,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             } // 조건 종료
             catch (Exception error) // 실제 저장 오류 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 영구 저장 쓰기 실패: " + error.Message); // 쓰기 오류 기록
+                Debug.LogError("[뱀 서바이벌] 영구 저장 쓰기 실패: " + error.Message); // 쓰기 오류 기록
                 return false; // 메모리 확정 차단
             } // 조건 종료
         } // 함수 종료
@@ -109,13 +109,13 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             { // 조건 시작
                 if (!json.Contains("\"version\"") || !json.Contains("\"cores\"") || !json.Contains("\"finishedFirstRun\"") || !json.Contains("\"mapMask\"") || !json.Contains("\"characterMask\"") || !json.Contains("\"turretAttributeMask\"") || !json.Contains("\"levels\"") || !json.Contains("\"rewardedRuns\"")) // 필수 저장 항목 확인
                 { // 조건 시작
-                    Debug.LogError("[Project Epsilon] 메타 저장 항목이 누락되어 원본을 보존합니다."); // 누락 저장 알림
+                    Debug.LogError("[뱀 서바이벌] 메타 저장 항목이 누락되어 원본을 보존합니다."); // 누락 저장 알림
                     return; // 불완전한 저장 덮어쓰기 방지
                 } // 조건 종료
                 MetaSaveData loaded = JsonUtility.FromJson<MetaSaveData>(json); // 저장 형식 복원
                 if (!IsValid(loaded)) // 저장 무결성 확인
                 { // 조건 시작
-                    Debug.LogError("[Project Epsilon] 메타 저장 형식이 올바르지 않아 원본을 보존합니다."); // 손상 저장 알림
+                    Debug.LogError("[뱀 서바이벌] 메타 저장 형식이 올바르지 않아 원본을 보존합니다."); // 손상 저장 알림
                     return; // 손상 데이터 덮어쓰기 방지
                 } // 조건 종료
                 loaded.personalBests ??= new List<PersonalBestScore>(); // 이전 저장의 빈 기록 초기화
@@ -124,7 +124,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             } // 조건 종료
             catch (Exception error) // 역직렬화 실패 확인
             { // 조건 시작
-                Debug.LogError("[Project Epsilon] 메타 저장 복원 실패: " + error.Message); // 실제 오류 기록
+                Debug.LogError("[뱀 서바이벌] 메타 저장 복원 실패: " + error.Message); // 실제 오류 기록
             } // 조건 종료
         } // 함수 종료
         private static bool IsValid(MetaSaveData saved) // 실제 저장 무결성 확인

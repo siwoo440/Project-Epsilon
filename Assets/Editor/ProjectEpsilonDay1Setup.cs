@@ -51,7 +51,7 @@ namespace ProjectEpsilon.Editor // 프로젝트 기능 영역
             EditorApplication.delayCall += RunAutoSetup; // 에디터·실행 값 설정
         } // 함수 종료
 
-        [MenuItem("Project Epsilon/Day 1/Run Setup")] // 프로젝트·실행 설정
+        [MenuItem("뱀 서바이벌/Day 1/Run Setup")] // 프로젝트·실행 설정
         public static void RunSetupFromMenu() // 실행·초기 구성 기능 선언
         { // 함수 시작
             RunSetup(); // 실행·초기 구성 기능 실행
@@ -89,7 +89,7 @@ namespace ProjectEpsilon.Editor // 프로젝트 기능 영역
             AssetDatabase.SaveAssets(); // 저장·에셋 기능 실행
             AssetDatabase.Refresh(); // 갱신 기능 실행
 
-            Debug.Log("[Project Epsilon] Day 1 setup complete."); // 프로젝트·초기 구성 기능 실행
+            Debug.Log("[뱀 서바이벌] Day 1 setup complete."); // 프로젝트·초기 구성 기능 실행
         } // 함수 종료
 
         private static void EnsureProjectFolders() // 확인·프로젝트 기능 선언

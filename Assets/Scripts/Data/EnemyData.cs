@@ -2,7 +2,7 @@ using UnityEngine; // Unity 엔진 기능 연결
 
 namespace ProjectEpsilon.Data // 프로젝트 기능 영역
 { // 이름 공간 시작
-    [CreateAssetMenu(fileName = "EnemyData", menuName = "Project Epsilon/Data/Enemy")] // 생성·파일 설정
+    [CreateAssetMenu(fileName = "EnemyData", menuName = "뱀 서바이벌/Data/Enemy")] // 생성·파일 설정
     public sealed class EnemyData : ScriptableObject // 적·데이터 자료 구조
     { // 형식 시작
         [Header("Identity")] // 대상 설정
