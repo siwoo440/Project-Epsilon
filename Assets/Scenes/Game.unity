@@ -2664,7 +2664,7 @@ MonoBehaviour:
   baseRequiredExperience: 18
   pickupSettings: {fileID: 11400000, guid: b0b29ea343f14edab708ce4970812294, type: 2}
   experienceGrowthMultiplier: 1.13
-  introductoryRequirements: 0a0000000c0000000f000000
+  introductoryRequirements: 020000000c0000000f000000
   levelUpPending: 0
 --- !u!114 &587332125
 MonoBehaviour:
@@ -7048,7 +7048,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d6c81a2b7094fe2bd5160097a5f2173, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectEpsilon.Enemies.PrototypeBossEncounter
-  maximumHealth: 600
+  maximumHealth: 768
   damage: 15
   speedRatio: 0.75
   attackInterval: 2
@@ -7193,8 +7193,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19a0000000000000000000000000001, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectEpsilon.Enemies.EarlyEnemyWaveSpawner
-  spawnInterval: 1.5
-  maximumEnemies: 40
+  spawnInterval: 0.375
+  maximumEnemies: 160
   spawnDistance: 9
   spawnViewportMargin: 0.5
   despawnDistance: 22

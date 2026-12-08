@@ -60,7 +60,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
     { // 형식 시작
         public int mapIndex; // 맵 번호
         public string characterId; // 캐릭터 고유 식별자
-        public int score; // 확정된 승리 점수
+        public int score; // 확정된 전투 점수
     } // 형식 종료
 
     [Serializable] // 실제 저장 형식
@@ -68,25 +68,32 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
     { // 형식 시작
         public int version = 1; // 저장 형식 버전
         public int cores; // 보유 진화 코어
+        public int accountLevelsEarned; // 시작 레벨 이후 획득한 계정 레벨 수
+        public int accountScoreProgress; // 다음 계정 레벨에 이월하는 점수
         public bool finishedFirstRun; // 첫 런 완료 여부
         public int mapMask = 1; // 해금한 맵 비트
         public int characterMask; // 임시 캐릭터 해금 비트
         public int turretAttributeMask; // 속성별 시험 포탑 해금 비트
         public int[] levels = new int[12]; // 열두 성장 노드
         public List<string> rewardedRuns = new List<string>(); // 중복 보상 방지 런 식별자
-        public List<PersonalBestScore> personalBests = new List<PersonalBestScore>(); // 맵과 캐릭터별 승리 최고점
+        public List<PersonalBestScore> personalBests = new List<PersonalBestScore>(); // 맵과 캐릭터별 최고점
     } // 형식 종료
     public sealed class MetaProgressionService // 저장과 성장 규칙 서비스
     { // 형식 시작
         private static readonly int[] Costs = { 3, 5, 8, 12, 18 }; // 일반 노드 단계별 비용
         private readonly IMetaStorage storage; // 실제 저장소
         private MetaSaveData data; // 검증된 현재 진행
+        public const int DefaultAccountScorePerLevel = 5000; // 계정 레벨의 기본 필요 점수
+        public int AccountScorePerLevel { get; } // 계정 레벨의 적용 점수 기준
+        public int AccountLevel => 1 + (data?.accountLevelsEarned ?? 0); // 기본 1레벨과 저장된 레벨 합계
+        public int AccountScoreProgress => data?.accountScoreProgress ?? 0; // 다음 레벨에 이월할 점수
         public bool IsAvailable { get; private set; } // 저장 사용 가능 여부
         public int Cores => data == null ? 0 : data.cores; // 실제 보유 코어
         public bool FinishedFirstRun => data != null && data.finishedFirstRun; // 첫 런 완료 여부
-        public MetaProgressionService(IMetaStorage source) // 실제 저장 서비스 구성
+        public MetaProgressionService(IMetaStorage source, int accountScorePerLevel = DefaultAccountScorePerLevel) // 저장소와 계정 레벨 기준 구성
         { // 함수 시작
             storage = source; // 독립 저장소 연결
+            AccountScorePerLevel = Math.Max(1, accountScorePerLevel); // 양수인 계정 레벨 기준 보관
             string json; // 실제 저장 내용
             if (storage == null || !storage.TryRead(out json)) // 저장 읽기 실패 확인
             { // 조건 시작
@@ -125,6 +132,10 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             if (saved == null || saved.version != 1 || saved.cores < 0 || saved.mapMask < 0 || saved.characterMask < 0 || saved.turretAttributeMask < 0 || saved.levels == null || saved.levels.Length != 12 || saved.rewardedRuns == null) // 필수 저장 필드 확인
             { // 조건 시작
                 return false; // 손상 저장 거부
+            } // 조건 종료
+            if (saved.accountLevelsEarned < 0 || saved.accountLevelsEarned == int.MaxValue || saved.accountScoreProgress < 0) // 계정의 레벨과 점수 범위 확인
+            { // 조건 시작
+                return false; // 손상된 계정 진행 거부
             } // 조건 종료
             for (int index = 0; index < saved.levels.Length; index++) // 실제 노드 단계 순회
             { // 반복 시작
@@ -250,7 +261,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         { // 함수 시작
             return save?.personalBests?.Find(entry => entry.mapIndex == mapIndex && entry.characterId == characterId); // 맵과 캐릭터가 일치하는 기록
         } // 함수 종료
-        public bool TryCompleteRun(string runId, double seconds, int kills, int elites, bool bossDefeated, int mapIndex, string characterId = null, int finalScore = 0) // 런 보상과 승리 최고점 확정
+        public bool TryCompleteRun(string runId, double seconds, int kills, int elites, bool bossDefeated, int mapIndex, string characterId = null, int finalScore = 0) // 런 보상과 계정 진행 및 최고점 확정
         { // 함수 시작
             if (!IsAvailable || string.IsNullOrEmpty(runId) || double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0d || kills < 0 || elites < 0 || mapIndex < 0 || mapIndex >= 3) // 실제 성과 유효성 확인
             { // 조건 시작
@@ -264,13 +275,22 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             long total = survival >= int.MaxValue ? int.MaxValue : (long)survival; // 안전한 생존 보상
             total = Math.Min(int.MaxValue, total + kills / 100L + elites + (bossDefeated ? 5L : 0L)); // 실제 정수 보상 합계
             MetaSaveData next = Copy(); // 실제 저장 사본
-            next.cores = (int)Math.Min(int.MaxValue, next.cores + total); // 안전한 코어 지급
             next.finishedFirstRun = true; // 첫 런 완료 기록
             next.rewardedRuns.Add(runId); // 중복 지급 방지 기록
-            if (bossDefeated && finalScore > 0 && finalScore <= 100000 && !string.IsNullOrWhiteSpace(characterId)) // 유효한 승리 점수 확인
+            bool hasScore = finalScore > 0 && finalScore <= 100000; // 유효한 판별 최종 점수 확인
+            if (hasScore) // 승패와 관계없이 유효 점수 누적
+            { // 조건 시작
+                long accountPoints = (long)next.accountScoreProgress + finalScore; // 이전 판 잔여 점수와 이번 점수 합산
+                int gainedLevels = (int)Math.Min(int.MaxValue - 1 - next.accountLevelsEarned, accountPoints / AccountScorePerLevel); // 한 판에서 오른 전체 계정 레벨 수
+                next.accountLevelsEarned += gainedLevels; // 계정 레벨 증가 저장
+                next.accountScoreProgress = (int)(accountPoints % AccountScorePerLevel); // 다음 판으로 넘길 점수 저장
+                total += gainedLevels; // 오른 계정 레벨당 코어 한 개 추가
+            } // 조건 종료
+            next.cores = (int)Math.Min(int.MaxValue, next.cores + total); // 기존 런 보상과 계정 레벨 코어 지급
+            if (hasScore && !string.IsNullOrWhiteSpace(characterId)) // 유효한 캐릭터별 최고점 후보 확인
             { // 조건 시작
                 PersonalBestScore best = FindPersonalBest(next, mapIndex, characterId); // 동일 조합의 기존 기록
-                if (best == null) // 첫 승리 기록 확인
+                if (best == null) // 첫 유효 점수 확인
                 { // 조건 시작
                     next.personalBests.Add(new PersonalBestScore { mapIndex = mapIndex, characterId = characterId, score = finalScore }); // 해당 조합의 첫 최고점 저장
                 } // 조건 종료

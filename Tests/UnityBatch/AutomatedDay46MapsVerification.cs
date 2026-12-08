@@ -181,7 +181,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             spawn.Invoke(encounter, null); // 실제 보스 강제 생성
             WeaponTarget boss = encounter.Boss; // 실제 보스 조회
             Require(boss != null && boss.IsAlive && boss.GetComponent<EarlyEnemyBehaviour>() != null, "Selected map boss did not spawn with combat."); // 실제 보스 전투 구성
-            float[] expectedHealth = { 600f, 700f, 650f }; // 맵별 실제 임시 체력
+            float[] expectedHealth = { 960f, 1120f, 1040f }; // 맵별 실제 보스 최대 체력
             int[] expectedFirstShots = { 3, 6, 4 }; // 맵별 첫 단계 전체 발사 수
             int[] expectedSecondShots = { 5, 10, 6 }; // 맵별 두 번째 단계 전체 발사 수
             Require(Mathf.Approximately(boss.MaximumHealth, expectedHealth[index]), "Selected map boss health does not match its data."); // 실제 맵별 보스 데이터 확인

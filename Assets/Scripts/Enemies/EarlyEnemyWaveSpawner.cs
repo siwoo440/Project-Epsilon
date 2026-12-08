@@ -18,7 +18,8 @@ namespace ProjectEpsilon.Enemies // 적 영역
         Disruptor, // 감속 지대 생성 적
         Flyer, // 몸통 통과 비행 적
         Turret, // 부채꼴 사격 적
-        Armored // 넉백 저항 적
+        Armored, // 넉백 저항 적
+        Sprinter // 빠른 머리 추적 적
     } // 형식 종료
     public enum ElitePattern // 전용 엘리트 행동 종류
     { // 열거형 시작
@@ -59,10 +60,11 @@ namespace ProjectEpsilon.Enemies // 적 영역
     [DefaultExecutionOrder(100)] // 카메라 이동 이후 실행
     public sealed class EarlyEnemyWaveSpawner : MonoBehaviour // 초반 적 출현기
     { // 형식 시작
-        private const int MaximumConcurrentEnemies = 500; // 전체 적 동시 상한
+        private const int MaximumConcurrentEnemies = 2000; // 전체 적 동시 상한
+        private const int MaximumNormalSpawnsPerFrame = 4; // 한 프레임의 일반 적 생성 상한
         internal const string EnemyContactLayerName = "EnemyContact"; // 적 접촉 계층 이름
-        [SerializeField] private float spawnInterval = 1.5f; // 임시 출현 간격
-        [SerializeField] private int maximumEnemies = 40; // 동시 적 상한
+        [SerializeField] private float spawnInterval = 0.375f; // 웨이브 설정이 없을 때의 출현 간격
+        [SerializeField] private int maximumEnemies = 160; // 웨이브 설정이 없을 때의 일반 적 상한
         [SerializeField] private float spawnDistance = 9f; // 출현 거리
         [SerializeField] private float spawnViewportMargin = 0.5f; // 화면 밖 출현 여유 임시값
         [SerializeField] private float despawnDistance = 22f; // 일반 적 정리 거리 임시값
@@ -135,6 +137,8 @@ namespace ProjectEpsilon.Enemies // 적 영역
         private int sampledMinute = -1; // 마지막 보간 분
         private EnemyWavePacing? minutePacing; // 현재 분 보간 결과
         private float nextSpawn; // 다음 출현 시각
+        private readonly int[] normalSpawnSides = { 0, 0, 1, 2, 3 }; // 정면 두 자리와 좌측·후방·우측 각 한 자리
+        private int nextNormalSpawnSide = 5; // 다음 방향 추첨 위치
         private int activeEnemies; // 생존 적 수
         private sealed class EnemyScaleRecord // 개별 적의 원본과 실행 설정
         { // 형식 시작
@@ -194,7 +198,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
             } // 조회 종료
         } // 속성 종료
         private bool HasSpawnCapacity => activeEnemies < MaximumConcurrentEnemies - (hasEnteredBossTransition ? 1 : 0); // 보스 포함 전체 빈자리 확인
-        public float CurrentSpawnInterval => Mathf.Max(0.1f, CurrentPacing?.SpawnInterval ?? spawnInterval); // 현재 적 출현 간격
+        public float CurrentSpawnInterval => Mathf.Max(0.01f, CurrentPacing?.SpawnInterval ?? spawnInterval); // 현재 적 출현 간격
         public int CurrentNormalEnemyLimit => Mathf.Clamp(CurrentPacing?.NormalEnemyLimit ?? maximumEnemies, 1, MaximumConcurrentEnemies); // 현재 일반 적 상한
         public float CurrentNormalHealthMultiplier => CurrentPacing?.HealthMultiplier ?? 1f; // 현재 적 체력 배율
         public float CurrentNormalDamageMultiplier => CurrentPacing?.DamageMultiplier ?? 1f; // 현재 적 공격력 배율
@@ -249,18 +253,58 @@ namespace ProjectEpsilon.Enemies // 적 영역
             } // 조건 종료
             CleanupDistantEnemies(); // 먼 일반 적 정리
             ProcessEliteSchedule(); // 엘리트 일정과 대기 출현 처리
-
-            if (elapsed < nextSpawn || !HasSpawnCapacity || CurrentNormalEnemyCount >= CurrentNormalEnemyLimit) // 일반 적 상한과 출현 대기 확인
-            { // 조건 시작
-                return; // 일반 출현 중지
-            } // 조건 종료
-            nextSpawn = elapsed + CurrentSpawnInterval; // 현재 구간의 다음 출현 시각 저장
-            EarlyEnemySettings selected = SelectNormalEnemy(); // 현재 구간의 일반 적 추첨
-            if (selected != null) // 실제 선택 결과 확인
-            { // 조건 시작
-                Spawn(selected); // 선택된 일반 적 한 마리 생성
-            } // 조건 종료
+            SpawnNormalWave(); // 현재 간격에 맞춘 일반 적 출현
         } // 함수 종료
+
+        private void SpawnNormalWave() // 초당 프레임 수와 독립된 일반 출현 예약
+        { // 함수 시작
+            if (elapsed < nextSpawn) // 다음 출현 예정 시각 확인
+            { // 조건 시작
+                return; // 다음 프레임까지 대기
+            } // 조건 종료
+            float interval = CurrentSpawnInterval; // 현재 분의 출현 간격
+            int normalLimit = CurrentNormalEnemyLimit; // 현재 분의 일반 적 상한
+            float spawnChance = waveSettings?.NormalSpawnAttemptChance ?? 1f; // 일반 적 출현 시도의 성공 확률
+            if (elapsed - nextSpawn >= interval * MaximumNormalSpawnsPerFrame) // 긴 정지 이후 누적 출현 확인
+            { // 조건 시작
+                nextSpawn = elapsed; // 오래 밀린 출현 취소
+            } // 조건 종료
+            for (int index = 0; index < MaximumNormalSpawnsPerFrame && elapsed >= nextSpawn; index++) // 한 프레임의 예정 출현 처리
+            { // 반복 시작
+                if (!HasSpawnCapacity || CurrentNormalEnemyCount >= normalLimit) // 전체와 일반 적 상한 확인
+                { // 조건 시작
+                    nextSpawn = elapsed + interval; // 상한에서 쌓이는 출현 방지
+                    return; // 빈자리 대기
+                } // 조건 종료
+                nextSpawn += interval; // 남은 프레임 시간의 다음 출현 이월
+                if (spawnChance < 1f && UnityEngine.Random.value >= spawnChance) // 이번 예약의 적 생성 건너뛰기 판정
+                { // 조건 시작
+                    continue; // 예약 간격을 소비하고 다음 시도로 진행
+                } // 조건 종료
+                EarlyEnemySettings selected = SelectNormalEnemy(); // 현재 구간의 일반 적 추첨
+                if (selected == null) // 출현 가능한 적 부재 확인
+                { // 조건 시작
+                    return; // 이번 프레임 출현 중단
+                } // 조건 종료
+                SpawnFrom(selected, TakeNormalSpawnDirection()); // 진행 방향을 기준으로 일반 적 생성
+            } // 반복 종료
+        } // 함수 종료
+
+        private Vector2 TakeNormalSpawnDirection() // 플레이어 기준 사방의 출현 방향 추첨
+        { // 함수 시작
+            if (nextNormalSpawnSide >= normalSpawnSides.Length) // 한 묶음의 방향 소진 확인
+            { // 조건 시작
+                for (int index = normalSpawnSides.Length - 1; index > 0; index--) // 다섯 출현 방향 순서 섞기
+                { // 반복 시작
+                    int swapIndex = UnityEngine.Random.Range(0, index + 1); // 교환할 방향 순서
+                    (normalSpawnSides[index], normalSpawnSides[swapIndex]) = (normalSpawnSides[swapIndex], normalSpawnSides[index]); // 두 방향의 순서 교환
+                } // 반복 종료
+                nextNormalSpawnSide = 0; // 섞은 묶음의 첫 위치
+            } // 조건 종료
+            float angle = normalSpawnSides[nextNormalSpawnSide++] * 90f + UnityEngine.Random.Range(-44f, 44f); // 각 방향 내부의 출현 각도
+            return Quaternion.Euler(0f, 0f, angle) * player.transform.up; // 현재 진행 방향에 맞춘 세계 방향
+        } // 함수 종료
+
         private EarlyEnemySettings SelectNormalEnemy() // 해금된 일반 적의 가중 추첨
         { // 함수 시작
             EarlyEnemySettings[] additional = waveSettings == null ? null : waveSettings.AdditionalEnemies; // 추가 일반 적 목록
@@ -379,7 +423,12 @@ namespace ProjectEpsilon.Enemies // 적 영역
             { // 조건 시작
                 direction = Vector2.right; // 대체 방향 설정
             } // 조건 종료
-            SpawnAt(setting, player.transform.position + (Vector3)(direction * ResolveSpawnDistance(direction)), false); // 기존 일반 적 생성 경로
+            SpawnFrom(setting, direction); // 무작위 방향에서 정예 출현
+        } // 함수 종료
+
+        private void SpawnFrom(EarlyEnemySettings setting, Vector2 direction) // 화면 밖의 적 생성 위치 적용
+        { // 함수 시작
+            SpawnAt(setting, player.transform.position + (Vector3)(direction * ResolveSpawnDistance(direction)), false); // 공용 생성 거리와 적 상한 적용
         } // 함수 종료
         public WeaponTarget SpawnBossSummon(Vector3 position) // 보스 패턴의 일반 적 소환
         { // 함수 시작
@@ -510,6 +559,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
             } // 조건 종료
             lastScalingMinute = minute; // 갱신 분 기록
             float healthMultiplier = CurrentNormalHealthMultiplier; // 현재 체력 배율 보관
+            float healthScale = waveSettings?.EnemyHealthScale ?? 1f; // 올림 뒤의 최종 체력 배율
             float damageMultiplier = CurrentNormalDamageMultiplier; // 현재 공격력 배율 보관
             float rangedIntervalMultiplier = CurrentNormalRangedAttackIntervalMultiplier; // 현재 구간 사격 배율 보관
             foreach (WeaponTarget target in targets) // 관리 중인 생존 적 순회
@@ -518,7 +568,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
                 { // 조건 시작
                     continue; // 제거된 적 건너뛰기
                 } // 조건 종료
-                record.runtime.health = Mathf.Ceil(record.source.health * healthMultiplier); // 원본 기준 최대 체력 갱신
+                record.runtime.health = Mathf.Ceil(record.source.health * healthMultiplier) * healthScale; // 원본과 최종 배율로 체력 갱신
                 record.runtime.damage = Mathf.CeilToInt(record.source.damage * damageMultiplier); // 원본 기준 공격력 갱신
                 record.runtime.attackInterval = ResolveAttackInterval(record.source, rangedIntervalMultiplier); // 이후 시작할 다음 사격 주기에 적용
                 target.SetMaximumHealthPreservingRatio(record.runtime.health); // 기존 체력 비율 유지
@@ -527,6 +577,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
         private EarlyEnemySettings ScaleNormalEnemy(EarlyEnemySettings source) // 일반 적 능력치 복사와 구간 배율 적용
         { // 함수 시작
             EarlyEnemySettings runtime = CopyEnemySettings(source, CurrentNormalHealthMultiplier, CurrentNormalDamageMultiplier); // 실제 구간 배율을 적용한 설정
+            runtime.health *= waveSettings?.EnemyHealthScale ?? 1f; // 신규 출현 적의 최종 체력 배율
             runtime.attackInterval = ResolveAttackInterval(source, CurrentNormalRangedAttackIntervalMultiplier); // 신규 일반 원거리 적의 사격 간격
             return runtime; // 원본과 분리한 출현 설정
         } // 함수 종료

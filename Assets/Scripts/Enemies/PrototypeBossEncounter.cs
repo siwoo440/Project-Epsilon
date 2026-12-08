@@ -9,7 +9,7 @@ namespace ProjectEpsilon.Enemies // 적 영역
 { // 이름 공간 시작
     public sealed class PrototypeBossEncounter : MonoBehaviour // 시험용 최종 보스 출현기
     { // 형식 시작
-        [SerializeField] private float maximumHealth = 600f; // 보스 체력 임시값
+        [SerializeField] private float maximumHealth = 768f; // 맵 데이터 부재 시의 보스 최대 체력
         [SerializeField] private int damage = 15; // 투사체 피해 임시값
         [SerializeField] private float speedRatio = 0.75f; // 플레이어 기준 이동 속도 임시값
         [SerializeField] private float attackInterval = 2f; // 사격 간격 임시값

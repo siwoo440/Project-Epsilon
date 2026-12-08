@@ -1,16 +1,7 @@
 fileFormatVersion: 2
-guid: 370df9680710f8344bac5b37d53053e1
+guid: 784ee85a54ab4e109b692718daff1f40
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 7125550045500185236
-    second: Icon_Turret_PoisonBolt_0
-  - first:
-      213: -4809272543566251104
-    second: Icon_Turret_PoisonBolt_1
-  - first:
-      213: 7569591439333455907
-    second: Icon_Turret_PoisonBolt_2
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -57,7 +48,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 1000
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -78,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 512
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -104,73 +95,7 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites:
-    - serializedVersion: 2
-      name: Icon_Turret_PoisonBolt_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 359
-        width: 55
-        height: 269
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 49a9e4b730a03e260800000000000000
-      internalID: 7125550045500185236
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Icon_Turret_PoisonBolt_1
-      rect:
-        serializedVersion: 2
-        x: 176
-        y: 63
-        width: 1043
-        height: 1135
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0abb1bc2a18024db0800000000000000
-      internalID: -4809272543566251104
-      vertices: []
-      indices:
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Icon_Turret_PoisonBolt_2
-      rect:
-        serializedVersion: 2
-        x: 129
-        y: 148
-        width: 19
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 328fe440f479c0960800000000000000
-      internalID: 7569591439333455907
-      vertices: []
-      indices:
-      edges: []
-      weights: []
+    sprites: []
     outline: []
     customData:
     physicsShape: []
@@ -184,10 +109,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      Icon_Turret_PoisonBolt_0: 7125550045500185236
-      Icon_Turret_PoisonBolt_1: -4809272543566251104
-      Icon_Turret_PoisonBolt_2: 7569591439333455907
+    nameFileIdTable: {}
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

@@ -184,10 +184,11 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             typeof(PrototypeBossEncounter).GetMethod("TrySpawnBoss", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(bossEncounter, null); // 실제 보스 생성 통제
             Require(bossEncounter.Boss != null, "Actual final boss missing."); // 실제 보스 등록 확인
             bossEncounter.Boss.TakeDamage(10000f); // 실제 최종 보스 처치
-            Require(game.CurrentState == GameState.Victory && meta.Service.Cores == 7 && meta.Service.FinishedFirstRun && meta.IsMapUnlocked(1) && meta.IsCharacterUnlocked("mobile"), $"Actual run reward failed: state={game.CurrentState}, cores={meta.Service.Cores}."); // 실제 종료와 보상 확인
+            int expectedCores = 7 + meta.CurrentScore / meta.Service.AccountScorePerLevel; // 기존 전투 보상과 레벨당 추가 코어
+            Require(game.CurrentState == GameState.Victory && meta.Service.Cores == expectedCores && meta.Service.FinishedFirstRun && meta.IsMapUnlocked(1) && meta.IsCharacterUnlocked("mobile"), $"Actual run reward failed: state={game.CurrentState}, cores={meta.Service.Cores}."); // 실제 종료와 보상 확인
             Require(!meta.LastUnlockNotice.Contains("폐허") && !meta.LastUnlockNotice.Contains("기동형"), "이미 선택 가능한 맵 또는 캐릭터의 잘못된 해금 안내"); // 허위 해금 안내 방지 확인
             game.SetState(GameState.Victory); // 실제 중복 종료 호출
-            Require(meta.Service.Cores == 7, "Actual scene awarded a run twice."); // 실제 중복 지급 방지 확인
+            Require(meta.Service.Cores == expectedCores, "Actual scene awarded a run twice."); // 실제 중복 지급 방지 확인
             AutomatedDay48MetaVerification.ExpectRestart(game); // 실제 재시작 감시 등록
             Require(game.RestartRun(), "Actual scene restart was rejected."); // 실제 재시작 요청
             yield return null; // 실제 재시작 프레임 대기

@@ -40,7 +40,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             try // 실제 강화형 시험
             { // 시험 시작
                 Verify(); // 실제 강화형 생성과 보상 확인
-                Finish(0, "Eight enhanced variants, original behavior, scaling, rewards and scheduled selection passed."); // 성공 결과 기록
+                Finish(0, "Nine enhanced variants, original behavior, scaling, rewards and scheduled selection passed."); // 성공 결과 기록
             } // 시험 종료
             catch (Exception error) // 실제 실패 확인
             { // 실패 시작
@@ -61,8 +61,8 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             typeof(EarlyEnemyWaveSpawner).GetField("elapsed", Private).SetValue(spawner, 1080f); // 모든 일반 적 해금 시각
             EarlyEnemySettings[] originals = (EarlyEnemySettings[])typeof(EarlyEnemyWaveSpawner).GetField("enemies", Private).GetValue(spawner); // 실제 씬 기본 적
             List<EarlyEnemySettings> sources = new List<EarlyEnemySettings> { originals[0], originals[1], originals[2] }; // 기존 세 적 종류
-            sources.AddRange(wave.AdditionalEnemies); // 후속 다섯 일반 적 종류
-            Require(sources.Count == 8, "일반 적 여덟 종류 누락"); // 실제 원본 적 수 확인
+            sources.AddRange(wave.AdditionalEnemies); // 질주딱정벌레를 포함한 추가 일반 적
+            Require(sources.Count == 9, "일반 적 아홉 종류 누락"); // 실제 원본 적 수 확인
             MethodInfo make = typeof(EarlyEnemyWaveSpawner).GetMethod("CreateEnhancedElite", Private); // 실제 강화형 생성 경로
             MethodInfo spawn = typeof(EarlyEnemyWaveSpawner).GetMethod("SpawnAt", Private); // 실제 적 출현 경로
             FieldInfo enhanced = typeof(EarlyEnemySettings).GetField("isEnhancedElite"); // 실제 강화형 분류
@@ -70,7 +70,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             HashSet<WeaponTarget> elites = (HashSet<WeaponTarget>)typeof(EarlyEnemyWaveSpawner).GetField("eliteTargets", Private).GetValue(spawner); // 실제 엘리트 상한 집합
             EliteRewardController rewards = UnityEngine.Object.FindFirstObjectByType<EliteRewardController>(); // 실제 선택 보상
             Require(rewards != null, "실제 엘리트 보상 누락"); // 실제 보상 구성 확인
-            foreach (EarlyEnemySettings source in sources) // 실제 여덟 종류 순회
+            foreach (EarlyEnemySettings source in sources) // 일반 적 아홉 종류 순회
             { // 반복 시작
                 Sprite artwork = (Sprite)sprite.Invoke(wave, new object[] { source.kind }); // 실제 강화형 원본 이미지
                 Require(artwork != null && artwork.rect.width == 1254f && artwork.rect.height == 1254f, "강화형 원본 이미지 누락 또는 잘림"); // 실제 전체 이미지 확인
@@ -81,7 +81,8 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 Require(target != null && elites.Contains(target) && target.GetComponent<EnemyDropController>() != null, "강화형 엘리트 상한 또는 드롭 누락"); // 실제 엘리트 분류 확인
                 EarlyEnemyBehaviour behaviour = target.GetComponent<EarlyEnemyBehaviour>(); // 실제 강화형 행동
                 EarlyEnemySettings actual = (EarlyEnemySettings)typeof(EarlyEnemyBehaviour).GetField("settings", Private).GetValue(behaviour); // 실제 강화형 실행 설정
-                Require(actual.kind == source.kind && (bool)enhanced.GetValue(actual) && target.GetComponent<SpriteRenderer>().sprite == artwork && Mathf.Approximately(target.MaximumHealth, Mathf.Ceil(variant.health * wave.ResolveMultiplier(1080f, true))) && actual.damage == Mathf.CeilToInt(variant.damage * wave.ResolveMultiplier(1080f, false)), "강화형 실행 행동 또는 시간별 능력치 오류"); // 실제 원본 행동과 시간 성장 확인
+                float expectedHealth = 1.28f * Mathf.Ceil(variant.health * wave.ResolveMultiplier(1080f, true)); // 정예 강화와 분별 성장 이후의 최종 체력
+                Require(actual.kind == source.kind && (bool)enhanced.GetValue(actual) && target.GetComponent<SpriteRenderer>().sprite == artwork && Mathf.Approximately(target.MaximumHealth, expectedHealth) && actual.damage == Mathf.CeilToInt(variant.damage * wave.ResolveMultiplier(1080f, false)), "강화형 실행 행동 또는 시간별 능력치 오류"); // 실제 원본 행동과 최종 능력치 확인
                 if (source.kind == EarlyEnemyKind.Shooter || source.kind == EarlyEnemyKind.Turret) // 실제 사격 적 확인
                 { // 조건 시작
                     int previousShots = UnityEngine.Object.FindObjectsByType<EnemyTestProjectile>(FindObjectsSortMode.None).Length; // 기존 투사체 수

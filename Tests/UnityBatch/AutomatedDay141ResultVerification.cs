@@ -88,8 +88,9 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             MethodInfo enemyDied = meta.GetType().GetMethod("HandleEnemyDied", Private); // 실제 처치 처리기
             enemyDied.Invoke(meta, new object[] { false }); // 일반 적 처치 집계
             enemyDied.Invoke(meta, new object[] { true }); // 엘리트 처치 집계
-            Require(meta.CurrentScore == 2500, "미정 기준 또는 엘리트 점수 오류"); // 기존 점수 계산 확인
-            Require(meta.TryAwardFullRecoveryPickupScore() && meta.CurrentScore == 2600, "실제 아이템 보너스 집계 오류"); // 결과 화면의 보너스 구성
+            int experienceScore = (int)(meta.TotalExperience * 10); // 경험치 만점 기준에서 적용한 현재 점수
+            Require(experienceScore > 0 && meta.ExperienceScore == experienceScore && meta.CurrentScore == experienceScore + 6 + 2500, "전투 중 경험치 또는 처치 점수 오류"); // 경험치와 기존 처치 점수 확인
+            Require(meta.TryAwardFullRecoveryPickupScore() && meta.CurrentScore == experienceScore + 6 + 2600, "실제 아이템 보너스 집계 오류"); // 결과 화면의 보너스 구성
             ProjectEpsilon.Player.SnakeHealth health = UnityEngine.Object.FindFirstObjectByType<ProjectEpsilon.Player.SnakeHealth>(); // 실제 플레이어 체력
             ProjectEpsilon.Player.SnakeBodyManager body = UnityEngine.Object.FindFirstObjectByType<ProjectEpsilon.Player.SnakeBodyManager>(); // 실제 몸통 관리자
             Require(health.TakeDamage(25), "시험 체력 피해 실패"); // 실제 남은 체력 변경
@@ -110,7 +111,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             typeof(ProjectEpsilon.Progression.RunScoreSettings).GetField("experienceTarget", Private).SetValue(settings, 1); // 종료 후 기준 변경 시험
             typeof(ProjectEpsilon.Progression.RunScoreSettings).GetField("normalKillTarget", Private).SetValue(settings, 1); // 종료 후 처치 기준 변경 시험
             string[] properties = { "BossScore", "ExperienceScore", "NormalKillScore", "EliteScore", "HealthScore", "BodyScore", "PickupScore" }; // 아이템을 포함한 점수 항목 이름
-            int[] expected = { 40000, 0, 0, 2500, expectedHealth, expectedBody, 100 }; // 실제 점수 항목 기대값
+            int[] expected = { 40000, experienceScore, 6, 2500, expectedHealth, expectedBody, 100 }; // 실제 점수 항목 기대값
             int sum = 0; // 상세 점수 합계
             for (int index = 0; index < properties.Length; index++) // 실제 점수 항목 순회
             { // 순회 시작
@@ -122,7 +123,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             RunFrontendController frontend = RunFrontendController.Instance; // 실제 화면 제어기
             typeof(RunFrontendController).GetMethod("Show", Private).Invoke(frontend, new object[] { FrontendStage.Results }); // 실제 결과 화면 구성
             Text detail = GameObject.Find("FrontendScoreDetails")?.GetComponent<Text>(); // 실제 상세 점수 글자
-            Require(detail != null && detail.text.Contains("기준 미정") && detail.text.Contains("2,500") && detail.text.Contains("40,000"), "결과 화면 점수 상세 누락"); // 점수 항목과 미정 기준 표시 확인
+            Require(detail != null && detail.text.Contains("2,000") && detail.text.Contains("2,500") && detail.text.Contains("40,000"), "결과 화면 점수 상세 누락"); // 점수 항목과 고정 경험치 기준 표시 확인
             Require(detail.text.Contains("아이템 보너스") && detail.text.Contains("100"), "결과 화면 아이템 점수 누락"); // 실제 아이템 보너스 표시 확인
             Require(detail.text.Contains(meta.TotalExperience.ToString("N0")), "실제 경험치 집계 표시 누락"); // 경험치 획득량 표시 확인
             Text total = GameObject.Find("FrontendTotalScore")?.GetComponent<Text>(); // 독립된 실제 총점 글자
@@ -141,7 +142,9 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             GameObject.Find("FrontendResultMainButton").GetComponent<RectTransform>().GetWorldCorners(buttonCorners); // 실제 버튼 영역 위치
             Require(totalCorners[1].y <= scoreCorners[0].y + 0.01f && totalCorners[0].y >= buttonCorners[1].y - 0.01f, "총점이 항목이나 하단 버튼과 겹침"); // 총점 위아래 독립 공간 확인
             Require(total.preferredWidth <= total.rectTransform.rect.width + 0.5f, "총점 글자가 표시 영역을 벗어남"); // 총점 문구 잘림 방지
-            Require(total.cachedTextGenerator.fontSizeUsedForBestFit == detail.cachedTextGenerator.fontSizeUsedForBestFit * 2, "실제 표시된 총점 크기가 항목의 두 배가 아님"); // 실제 출력 글자 크기 비교
+            int renderedTotalSize = total.cachedTextGenerator.fontSizeUsedForBestFit; // 실제 총점 글자 크기
+            int renderedDetailSize = detail.cachedTextGenerator.fontSizeUsedForBestFit; // 실제 항목 글자 크기
+            Require(Mathf.Abs(renderedTotalSize - renderedDetailSize * 2) <= 1, $"실제 글자 크기 불일치: 총점 {renderedTotalSize}, 항목 {renderedDetailSize}"); // 해상도 배율 적용 시 픽셀 반올림 한 단위 허용
             string originalTotal = total.text; // 실제 총점 문구 보존
             total.text = "총점  100,000 / 100,000"; // 최대 가능한 점수 문구
             Canvas.ForceUpdateCanvases(); // 최대 점수의 실제 글자 계산
@@ -162,11 +165,14 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 } // 조건 종료
             } // 조건 종료
             meta.BeginRun(); // 새 전투 초기화
-            Require(meta.CompleteRun(false) && !meta.ScoreFinalized, "패배 점수 확정 오류"); // 실제 패배 보너스 제외
+            experience.AddExperience(1); // 조정한 시험 기준의 경험치 점수 획득
+            Require(meta.CompleteRun(false) && meta.ScoreFinalized && meta.CurrentScore == 20000 && meta.BossScore == 0, "패배 점수 확정 오류"); // 획득 점수와 보스 보너스 제외 확인
             typeof(RunFrontendController).GetMethod("Show", Private).Invoke(frontend, new object[] { FrontendStage.Results }); // 패배 점수 정보 다시 표시
             Text defeat = GameObject.Find("FrontendScoreDetails")?.GetComponent<Text>(); // 실제 패배 점수 글자
-            Require(defeat != null && defeat.text.Contains("미확정") && !defeat.text.Contains("40,000"), "패배 승리 점수 표시 오류"); // 패배 화면 허위 점수 방지
-            Require(GameObject.Find("FrontendTotalScore") == null, "패배 화면에 승리 총점이 남음"); // 패배 화면의 이전 총점 제거 확인
+            Text defeatTotal = GameObject.Find("FrontendTotalScore")?.GetComponent<Text>(); // 실제 패배 총점 글자
+            Text account = GameObject.Find("FrontendResultDetails")?.GetComponent<Text>(); // 결과 화면의 계정 진행 글자
+            Require(defeat != null && defeat.text.Contains("경험치  20,000") && defeat.text.Contains("보스 처치  0 / 40,000"), "패배 화면의 경험치 또는 보스 점수 표시 오류"); // 패배 화면에 획득 점수 표시 확인
+            Require(defeatTotal != null && defeatTotal.text.Contains("20,000") && account != null && account.text.Contains("계정 레벨") && account.text.Contains("5,000"), "패배 총점 또는 계정 진행 표시 누락"); // 패배 총점과 계정 기준 표시 확인
             meta.BeginRun(); // 변경된 기준으로 새 전투 시작
             Require(meta.ExperienceScoreTarget == 1 && meta.NormalKillScoreTarget == 1, "새 전투의 점수 기준 초기화 오류"); // 획득 전 실제 기준 확인
             Require(meta.CompleteRun(true) && meta.ScoreFinalized, "변경된 기준의 점수 확정 실패"); // 실제 변경 기준의 승리 결과

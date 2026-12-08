@@ -126,6 +126,18 @@ namespace ProjectEpsilon.World // 맵 영역
         { // 함수 시작
             return profile != null && isActiveAndEnabled && ((Vector2)(position - transform.position)).sqrMagnitude <= Radius * Radius; // 활성 원형 범위 확인
         } // 함수 종료
+
+        public static bool ContainsActiveZone(Vector3 position) // 필드 보상이 특수 지역과 겹치는지 확인
+        { // 함수 시작
+            foreach (PrototypeSpecialZone zone in Active) // 활성 특수 지역 순회
+            { // 반복 시작
+                if (zone != null && zone.Contains(position)) // 후보가 특수 지역 안인지 확인
+                { // 조건 시작
+                    return true; // 특수 지역과 겹치는 후보 제외
+                } // 조건 종료
+            } // 반복 종료
+            return false; // 겹치는 특수 지역 없음
+        } // 함수 종료
         public static float SpeedMultiplierAt(Vector3 position) // 현재 위치의 이동 배율
         { // 함수 시작
             float multiplier = 1f; // 기본 이동 배율

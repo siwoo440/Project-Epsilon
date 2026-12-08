@@ -24,7 +24,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         private long totalExperience; // 이번 전투의 실제 경험치
         private int currentScore; // 현재 전투 점수
         private int earnedPickupBonus; // 획득한 회복 아이템 보너스
-        private bool scoreFinalized; // 승리 점수 확정 여부
+        private bool scoreFinalized; // 종료 점수 확정 여부
         public int CurrentScore => currentScore; // 현재 표시 점수
         public int BossScore { get; private set; } // 보스 처치 점수
         public int ExperienceScore { get; private set; } // 경험치 점수
@@ -38,7 +38,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         public int NormalKillScoreTarget { get; private set; } // 점수 계산에 사용한 처치 기준
         public int NormalKills => Math.Max(0, kills - elites); // 일반 적 처치 수
         public long TotalExperience => totalExperience; // 누적 실제 경험치
-        public bool ScoreFinalized => scoreFinalized; // 승리 점수 확정 상태
+        public bool ScoreFinalized => scoreFinalized; // 종료 점수 확정 상태
         public event Action<int, int> ScoreChanged; // 현재 점수와 증가량 알림
         private bool runActive; // 현재 런 보상 가능 여부
         private bool finished; // 현재 런 보상 확정 여부
@@ -56,6 +56,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         public int LastRunPersonalBest => Service?.GetPersonalBest(pendingMap, pendingCharacterId) ?? 0; // 마지막 전투 조합의 저장 최고점
         public string LastUnlockNotice { get; private set; } // 실제 새 해금 요약
         public int LastAward { get; private set; } // 마지막 실제 코어 지급량
+        public int LastAccountLevelsGained { get; private set; } // 마지막 전투에서 오른 계정 레벨 수
         public int Kills => kills; // 실제 적 처치 수
         public int Elites => elites; // 실제 엘리트 처치 수
         public bool RerollUsed { get; private set; } // 현재 런 후보 재선택 여부
@@ -69,7 +70,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             } // 조건 종료
             Instance = this; // 실제 관리자 등록
             scoreSettings = Resources.Load<RunScoreSettings>("RunScoreSettings"); // 점수 기준 데이터 로드
-            Service = new MetaProgressionService(new PlayerPrefsMetaStorage(SaveKey)); // 입력과 분리된 메타 저장 로드
+            Service = new MetaProgressionService(new PlayerPrefsMetaStorage(SaveKey), scoreSettings?.AccountScorePerLevel ?? MetaProgressionService.DefaultAccountScorePerLevel); // 메타 저장과 계정 레벨 기준 연결
             Menu = gameObject.AddComponent<MetaProgressionMenu>(); // 실제 시작 성장 메뉴 생성
             Menu.Configure(this); // 실제 영구 성장 연결
         } // 함수 종료
@@ -117,7 +118,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             BossScore = ExperienceScore = NormalKillScore = EliteScore = HealthScore = BodyScore = 0; // 점수 항목 초기화
             ExperienceScoreTarget = scoreSettings == null ? 0 : scoreSettings.ExperienceTarget; // 새 전투의 경험치 기준
             NormalKillScoreTarget = scoreSettings == null ? 0 : scoreSettings.NormalKillTarget; // 새 전투의 일반 적 기준
-            scoreFinalized = false; // 이전 승리 확정 상태 제거
+            scoreFinalized = false; // 이전 판의 점수 확정 상태 초기화
             UnbindScoreExperience(); // 이전 플레이어 경험치 구독 해제
             scoreExperience = SnakeExperience.Current; // 현재 플레이어 경험치 조회
             if (scoreExperience != null) // 실제 경험치 대상 확인
@@ -126,6 +127,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
             } // 조건 종료
             ScoreChanged?.Invoke(0, 0); // 새 전투 점수 표시 초기화
             LastAward = 0; // 이전 보상 초기화
+            LastAccountLevelsGained = 0; // 이전 계정 레벨 증가 초기화
             RerollUsed = false; // 실제 런 재선택 초기화
             hadTurretAttributes = AttributeMask(); // 기존 포탑 속성 기록
             pendingSeconds = 0d; // 이전 런 시간 초기화
@@ -209,16 +211,15 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         } // 함수 종료
         private void FinalizeScore(bool victory) // 실제 종료 시 점수 확정
         { // 함수 시작
-            if (!victory) // 실제 보스 승리 여부 확인
+            scoreFinalized = true; // 승패와 관계없이 획득 점수 확정
+            if (victory) // 최종 보스 처치 조건 확인
             { // 조건 시작
-                return; // 패배와 포기의 승리 보너스 제외
+                SnakeHealth health = FindFirstObjectByType<SnakeHealth>(); // 실제 남은 공용 체력
+                SnakeBodyManager body = FindFirstObjectByType<SnakeBodyManager>(); // 실제 남은 몸통
+                HealthScore = health == null ? 0 : FractionScore(health.CurrentHealth, health.MaximumHealth, 10000); // 남은 체력 점수
+                BodyScore = body == null ? 0 : FractionScore(body.CurrentBodyCount, body.EarnedBodyCount, 10000); // 남은 몸통 점수
+                BossScore = 40000; // 실제 보스 처치 점수
             } // 조건 종료
-            SnakeHealth health = FindFirstObjectByType<SnakeHealth>(); // 실제 남은 공용 체력
-            SnakeBodyManager body = FindFirstObjectByType<SnakeBodyManager>(); // 실제 남은 몸통
-            HealthScore = health == null ? 0 : FractionScore(health.CurrentHealth, health.MaximumHealth, 10000); // 남은 체력 점수
-            BodyScore = body == null ? 0 : FractionScore(body.CurrentBodyCount, body.EarnedBodyCount, 10000); // 남은 몸통 점수
-            BossScore = 40000; // 실제 보스 처치 점수
-            scoreFinalized = true; // 승리 점수 확정 표시
             int baseScore = ExperienceScore + NormalKillScore + EliteScore + BossScore + HealthScore + BodyScore; // 아이템을 제외한 최종 점수
             PickupScore = Mathf.Min(earnedPickupBonus, Mathf.Max(0, 100000 - baseScore)); // 최종 상한에 들어가는 아이템 보너스
             SetScore(baseScore + PickupScore); // 보스와 생존 보너스 반영
@@ -255,12 +256,14 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
                 pending = true; // 실패해도 같은 성과 보존
             } // 조건 종료
             int before = Service.Cores; // 저장 전 실제 코어
+            int accountLevelBefore = Service.AccountLevel; // 저장 전 실제 계정 레벨
             if (!Service.TryCompleteRun(runId, pendingSeconds, kills, elites, pendingBoss, pendingMap, pendingCharacterId, CurrentScore)) // 최고점과 보상의 동시 저장 확인
             { // 조건 시작
                 Debug.LogError("[Project Epsilon] 런 보상을 저장하지 못했습니다. 재시도 전 기록을 유지합니다."); // 저장 실패 알림
                 return false; // 저장 전 종료 확정 차단
             } // 조건 종료
             LastAward = Math.Max(0, Service.Cores - before); // 실제 지급된 코어
+            LastAccountLevelsGained = Service.AccountLevel - accountLevelBefore; // 저장 성공으로 오른 계정 레벨 수
             LastUnlockNotice = string.Empty; // 실제 새 해금 초기화
             int newAttributes = AttributeMask() & ~hadTurretAttributes; // 실제 새 포탑 속성
             for (int index = 0; index < 8; index++) // 실제 속성별 해금 순회

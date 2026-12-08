@@ -155,6 +155,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             if (fastBoundary) // 보스 경계 단축 시험 확인
             { // 조건 시작
                 elapsedField.SetValue(spawner, 1190f); // 보스 직전 시각으로 시험 이동
+                Require(spawner.SpawnMapChaser(player.transform.position + Vector3.right * 8f) != null, "Missing enemy for the fast boundary cleanup check."); // 전환 정리 대상 추적자 생성
             } // 조건 종료
             float deadline = Time.realtimeSinceStartup + 140f; // 실제 시험 제한 시각
             while (Elapsed() < 1190f && Time.realtimeSinceStartup < deadline) // 실제 누적 경계 대기
@@ -201,16 +202,19 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             WeaponTarget boss = bossProperty.GetValue(encounter) as WeaponTarget; // 실제 출현 보스
             Require(boss != null && boss.IsAlive && !(bool)phaseProperty.GetValue(encounter), "Actual live first-phase boss did not spawn."); // 실제 보스 생존 확인
             PrototypeMapSelection chosenMap = UnityEngine.Object.FindFirstObjectByType<PrototypeMapSelection>(); // 실제 선택 맵 조회
-            Require(chosenMap != null && chosenMap.SelectedProfile != null && Mathf.Approximately(boss.MaximumHealth, chosenMap.SelectedProfile.BossHealth), "Boss health did not match the selected map."); // 맵 전용 보스 체력 확인
+            float[] expectedBossHealth = { 768f, 896f, 832f }; // 평원·폐허·습지의 조정된 보스 체력
+            Require(chosenMap != null && chosenMap.SelectedProfile != null && Mathf.Approximately(boss.MaximumHealth, expectedBossHealth[chosenMap.SelectedIndex]) && Mathf.Approximately(boss.MaximumHealth, chosenMap.SelectedProfile.BossHealth), "맵별 보스 최대 체력 20% 감소 불일치"); // 실제 보스와 맵 표시 수치 확인
+            Debug.Log($"[BossTransitionVerification] map={chosenMap.SelectedIndex}, bossMaximumHealth={boss.MaximumHealth}"); // 선택 맵에서 실제로 생성한 보스 체력 기록
             List<WeaponTarget> summons = new List<WeaponTarget>(); // 시험 소환 적 보관
-            int slots = 499 - spawner.ActiveEnemies; // 보스 본체를 제외한 빈자리
+            const int maximumSummons = 1999; // 보스 한 마리를 제외한 공용 상한
+            int slots = maximumSummons - spawner.ActiveEnemies; // 현재 소환 빈자리
             for (int index = 0; index < slots; index++) // 남은 소환 자리 순회
             { // 반복 시작
                 WeaponTarget summon = spawner.SpawnBossSummon(distant + Vector3.right * index); // 실제 보스 소환 적 생성
-                Require(summon != null, "Boss summon could not fill an available slot."); // 남은 자리 생성 확인
+                Require(summon != null && Mathf.Approximately(summon.MaximumHealth, 157.44f), "보스 소환수 출현 또는 20% 감소 체력 불일치"); // 남은 자리와 20분 소환수 체력 확인
                 summons.Add(summon); // 시험 소환 적 보관
             } // 반복 종료
-            Require(spawner.ActiveEnemies == 499 && spawner.SpawnBossSummon(distant) == null, "Boss and summons exceeded the shared 500-enemy limit."); // 보스 포함 전체 상한 확인
+            Require(spawner.ActiveEnemies == maximumSummons && spawner.SpawnBossSummon(distant) == null, "보스와 소환수의 합이 2,000마리 상한을 넘었습니다."); // 보스 포함 전체 상한 확인
             foreach (WeaponTarget summon in summons) // 시험 소환 적 순회
             { // 반복 시작
                 spawner.RemoveBossSummon(summon); // 시험 소환 적 무보상 제거

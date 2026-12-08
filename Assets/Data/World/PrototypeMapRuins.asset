@@ -18,7 +18,7 @@ MonoBehaviour:
   bossArtwork: {fileID: 21300000, guid: 976598747d864bc6a5e10f35df2748a9, type: 3}
   bossTint: {r: 1, g: 1, b: 1, a: 1}
   bossPattern: 1
-  bossHealth: 700
+  bossHealth: 896
   bossSpeedRatio: 0.65
   bossAttackInterval: 1.8
   bossProjectileCount: 3
@@ -41,13 +41,13 @@ MonoBehaviour:
   bossSummonInterval: 12
   bossSummonMaximum: 4
   bossSummonRadius: 2
-  obstacleChance: 0.64
+  obstacleChance: 1
   obstacleMinimumCount: 1
   obstacleMaximumCount: 3
   safeCorridorWidth: 4
   playerObstacleClearance: 5.5
   worldEventFirstTime: 90
-  worldEventInterval: 30
+  worldEventInterval: 15
   worldEventRetryInterval: 3
   worldEventWarning: 3
   locustSpeed: 12

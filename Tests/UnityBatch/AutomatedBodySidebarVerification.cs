@@ -132,8 +132,16 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             };
             Rect bossRect = (Rect)bossLayout.Invoke(null, bossArguments); // 실제 보스 체력 표시 영역
             Require(bossRect.xMin >= Camera.main.pixelRect.xMin && bossRect.xMax <= Camera.main.pixelRect.xMax, "Boss health bar overlaps the sidebar."); // 실제 보스 체력과 우측 패널 분리 확인
-            Require(Visible("SidebarRow_1") && Visible("SidebarRow_2") && Visible("SidebarRow_3") && !Visible("SidebarRow_4"), "Initial body row count incorrect."); // 실제 몸통별 행 수 확인
-            Require(TextValue("SidebarLabel_2") == "-", "Empty body slot does not show a dash."); // 실제 빈 몸통 표기 확인
+            Require(body.CurrentBodyCount == 3 && weapons.SlotCount == 3, "시작 몸통과 실제 포탑 슬롯 수 오류"); // 시작 몸통과 장착 슬롯 확인
+            for (int slotNumber = 1; slotNumber <= 10; slotNumber++) // 시작 화면의 열 칸 순회
+            { // 반복 시작
+                Require(Visible("SidebarRow_" + slotNumber) && TextValue("SidebarNumber_" + slotNumber) == slotNumber.ToString(), "시작 화면의 포탑 칸 누락: " + slotNumber); // 시작 시 표시되는 칸과 번호 확인
+                if (slotNumber > body.CurrentBodyCount) // 아직 없는 몸통 번호 확인
+                { // 조건 시작
+                    Require(TextValue("SidebarLabel_" + slotNumber) == "-" && Icon("SidebarWeapon_" + slotNumber) == null, "시작 시 빈 칸 표시 오류: " + slotNumber); // 미획득 칸의 기호와 이미지 확인
+                } // 조건 종료
+            } // 반복 종료
+            Require(TextValue("SidebarLabel_2") == "-", "장착 포탑이 없는 칸의 기호 오류"); // 보유 몸통의 빈 포탑 표기 확인
             WeaponData blade = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/DebugBlade.asset"); // 실제 물리 포탑
             WeaponData fire = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/PrototypeFireBrand.asset"); // 실제 화염 포탑
             Require(blade != null && fire != null && weapons.TryEquipAt(0, blade) && weapons.TryEquipAt(1, blade), "Could not equip test turrets."); // 실제 포탑 두 개 장착
@@ -208,11 +216,11 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             WeaponData explosion = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/Day14/DebugExplosion.asset"); // 실제 폭발 포탑 데이터
             Require(explosion != null && weapons.TryEquipAt(2, explosion) && TextComponent("SidebarReactionText_2").color == Color.white, "속성 보유 후 조합 글자 갱신 실패"); // 실제 포탑 변경에 따른 조합 갱신 확인
             Click("SidebarInfoCloseButton"); // 실제 몸통 목록 복귀
-            Require(Visible("SidebarRow_1") && !Visible("SidebarReactionPanel"), "몸통 목록 복귀 실패"); // 실제 정보 패널 닫기 확인
-            Require(body.TryGainBodyFromLevelUp() && Visible("SidebarRow_4"), "Growth row did not appear."); // 실제 몸통 성장 행 확인
+            Require(Visible("SidebarRow_1") && Visible("SidebarRow_10") && !Visible("SidebarReactionPanel"), "몸통 목록 복귀 실패"); // 상세 화면에서 열 칸 목록 복귀 확인
+            Require(body.TryGainBodyFromLevelUp() && weapons.SlotCount == 4 && TextValue("SidebarLabel_4") == "-", "성장 후 네 번째 빈 칸 표시 오류"); // 기존 행의 실제 장착 슬롯 생성 확인
             Require(weapons.TryEquipAt(3, fire) && Icon("SidebarWeapon_4") == fire.Artwork, "Tail turret image mismatch."); // 꼬리 쪽 포탑의 장착 그림 확인
-            Require(body.TryRemoveBody() && !Visible("SidebarRow_4"), "Lost body row remained visible."); // 실제 몸통 손실 행 제거
-            Require(body.TryRepairBody() && Visible("SidebarRow_4") && Icon("SidebarWeapon_4") == null, "Repaired body slot was not empty."); // 실제 복구 행과 빈 슬롯 확인
+            Require(body.TryRemoveBody() && weapons.SlotCount == 3 && Visible("SidebarRow_4") && TextValue("SidebarLabel_4") == "-" && Icon("SidebarWeapon_4") == null, "몸통 손실 후 네 번째 칸 표시 오류"); // 손실 시 행을 유지하고 포탑 그림과 이름 제거
+            Require(body.TryRepairBody() && weapons.SlotCount == 4 && Visible("SidebarRow_4") && TextValue("SidebarLabel_4") == "-", "몸통 복구 후 네 번째 칸 표시 오류"); // 복구한 몸통의 빈 포탑 표기 확인
             while (body.CurrentBodyCount < 10) // 몸통 열 칸까지 성장
             {
                 Require(body.TryGainBodyFromLevelUp(), "Could not grow to maximum body count."); // 실제 성장 성공 확인
@@ -222,7 +230,8 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             RectTransform lastRow = (RectTransform)GameObject.Find("SidebarRow_10").transform; // 실제 마지막 몸통 행
             Require(lastRow.anchorMin.y >= 0f && lastRow.anchorMax.y <= 1f, "Last body row exceeds sidebar bounds."); // 실제 마지막 행 표시 영역 확인
             Require(lastRow.anchorMax.y - lastRow.anchorMin.y > 0.06f, "열 칸에 맞춘 몸통 행 확대 누락"); // 마지막 행의 확대 높이 확인
-            Require(body.TryRemoveBody() && !Visible("SidebarRow_10") && body.TryRepairBody() && Visible("SidebarRow_10") && Icon("SidebarWeapon_10") == null, "열 번째 몸통의 손실 또는 복구 실패"); // 실제 마지막 몸통 손실과 빈 복구 확인
+            Require(body.TryRemoveBody() && Visible("SidebarRow_10") && TextValue("SidebarLabel_10") == "-" && Icon("SidebarWeapon_10") == null, "열 번째 몸통 손실 후 빈 칸 표시 오류"); // 마지막 몸통 손실 후 행과 기호 확인
+            Require(body.TryRepairBody() && Visible("SidebarRow_10") && TextValue("SidebarLabel_10") == "-", "열 번째 몸통 복구 후 빈 칸 표시 오류"); // 마지막 몸통 복구 후 빈 장착 슬롯 확인
             for (int index = 3; index < 10; index++) // 실제 물리 여덟 개 장착 준비
             { // 반복 시작
                 Require(weapons.TryEquipAt(index, blade), "고단계 물리 포탑 장착 실패: " + index); // 실제 물리 속성 수 증가
@@ -231,7 +240,7 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             yield return null; // 실제 상세 화면의 렌더 등록 대기
             Require(synergy.GetStage(WeaponAttribute.Physical) == 8 && TextComponent("SidebarSynergyStage_2").color == Color.white && TextComponent("SidebarSynergyStage_4").color == Color.white && TextComponent("SidebarSynergyStage_6").color != Color.white && TextComponent("SidebarSynergyStage_8").color == Color.white, "고단계 활성 효과 또는 미구현 효과 색상 오류"); // 실제 활성과 미구현 단계 구분 확인
             Click("SidebarInfoCloseButton"); // 실제 몸통 목록 복귀
-            AutomatedBodySidebarVerification.Finish(0, "Viewport, body order, images, replacement, merge, synergy, growth, loss and repair passed."); // 실제 전체 시험 성공
+            AutomatedBodySidebarVerification.Finish(0, "All ten rows at startup, empty slots after loss and repair, viewport, turret images, merge and synergy passed."); // 실제 전체 시험 성공
         }
         private static void SetReactionFloat(WeaponAttributeCombatEffects effects, string name, float value) // 격리된 실제 반응 수치 설정
         { // 함수 시작

@@ -282,11 +282,11 @@ namespace ProjectEpsilon.UI // 실제 전투 화면 영역
                 attributes[index].color = stage > 0 ? Color.white : inactiveColor; // 실제 활성과 미활성 글자 색상
             } // 반복 종료
             int bodyCount = Mathf.Clamp(body.CurrentBodyCount, 0, MaximumRows); // 실제 현재 몸통 수
+            bool showRows = selectedView < 0; // 몸통 목록 화면 표시 여부
             for (int index = 0; index < MaximumRows; index++) // 실제 각 몸통 행 순회
             { // 반복 시작
-                bool visible = index < bodyCount; // 실제 존재하는 몸통 확인
-                rows[index].SetActive(visible && selectedView < 0); // 실제 목록 화면의 현재 몸통만 표시
-                SnakeWeaponSlot slot = visible && index < weapons.Slots.Count ? weapons.Slots[index] : null; // 실제 해당 몸통 슬롯
+                rows[index].SetActive(showRows); // 몸통 수와 관계없이 목록의 열 칸 표시
+                SnakeWeaponSlot slot = index < bodyCount && index < weapons.Slots.Count ? weapons.Slots[index] : null; // 보유한 몸통의 실제 장착 슬롯 조회
                 WeaponData weapon = slot == null || slot.IsEmpty ? null : slot.Weapon; // 실제 장착 포탑
                 icons[index].sprite = weapon == null ? null : weapon.Artwork; // 현재 포탑의 장착 그림
                 icons[index].enabled = icons[index].sprite != null; // 그림이 있는 슬롯만 표시

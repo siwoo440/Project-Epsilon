@@ -115,7 +115,7 @@ namespace ProjectEpsilon.Editor // 편집기 영역
         {
             Prepare(); // 시험 씬과 몸통 준비
             yield return VerifyWeapon("DebugBlade", WeaponAttackType.Melee, WeaponAttribute.Physical, 10f, 0.8f, 1); // 강철 검 시험값
-            yield return VerifyWeapon("DebugNeedle", WeaponAttackType.StraightProjectile, WeaponAttribute.Physical, 8f, 1f, 2); // 강철 창 시험값
+            yield return VerifyWeapon("DebugNeedle", WeaponAttackType.StraightProjectile, WeaponAttribute.Physical, 10f, 1f, 2); // 강철 관통 포탑 피해와 주기 확인
             yield return VerifyWeapon("DebugNova", WeaponAttackType.Area, WeaponAttribute.Physical, 7f, 1.4f, 3); // 철퇴 시험값
             yield return VerifyWeapon("DebugCutter", WeaponAttackType.Melee, WeaponAttribute.Fire, 8f, 0.9f, 1); // 화염 검 시험값
             yield return VerifyWeapon("DebugBlaster", WeaponAttackType.StraightProjectile, WeaponAttribute.Fire, 7f, 0.8f, 1); // 화염탄 시험값

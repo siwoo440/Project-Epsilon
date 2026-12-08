@@ -294,7 +294,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
                 image.texture = background; // 실제 생성 이미지 적용
                 image.raycastTarget = false; // 실제 버튼 입력 방해 방지
             } // 조건 종료
-            Label(panel, "FrontendTitle", "프로젝트 엡실론", new Vector2(500f, 425f), new Vector2(820f, 100f), 56); // 오른쪽 주 메뉴 제목
+            Label(panel, "FrontendTitle", "뱀 서바이벌", new Vector2(500f, 425f), new Vector2(820f, 100f), 56); // 오른쪽 주 메뉴 제목
             Label(panel, "FrontendSubtitle", "생존  /  성장  /  진화", new Vector2(500f, 355f), new Vector2(820f, 55f), 26); // 오른쪽 주 메뉴 안내
             CreateButton(panel, "FrontendStartButton", "시작", new Vector2(500f, 140f), new Vector2(460f, 86f), GoToPreparation); // 실제 캐릭터 선택 진입
             Button growth = CreateButton(panel, "FrontendGrowthButton", "영구 성장", new Vector2(500f, 35f), new Vector2(460f, 86f), () => MetaProgressionController.Instance?.Menu?.Open()); // 실제 성장 메뉴 진입
@@ -338,7 +338,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
             } // 반복 종료
             if (catalogWeapon != null) // 선택 포탑 확인
             { // 조건 시작
-                Preview(panel, "FrontendCatalogIcon", catalogWeapon.Icon, new Vector2(275f, 175f), new Vector2(150f, 150f)); // 선택 포탑 아이콘
+                Preview(panel, "FrontendCatalogIcon", catalogWeapon.Artwork, new Vector2(275f, 175f), new Vector2(150f, 150f)); // 도감 포탑의 장착 그림
                 string stats = $"{catalogWeapon.DisplayName}\n{WeaponDisplayNames.AttackType(catalogWeapon.AttackType)} · 피해 {catalogWeapon.BaseDamage:0.##} · 주기 {catalogWeapon.AttackInterval:0.##}초"; // 선택한 포탑의 기본 정보
                 Label(panel, "FrontendCatalogStats", stats, new Vector2(275f, 30f), new Vector2(900f, 105f), 28); // 공격 방식과 기본 수치
                 string effects = $"★3  {TurretCatalogText.Describe(catalogWeapon, 3)}\n\n★5  {TurretCatalogText.Describe(catalogWeapon, 5)}"; // 실제 등급 효과 수치
@@ -758,7 +758,10 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
             string unlocks = meta == null || string.IsNullOrEmpty(meta.LastUnlockNotice) ? "없음" : meta.LastUnlockNotice; // 실제 새 해금 내역
             string save = meta != null && meta.HasPendingSave ? "저장 실패 - 다시 시도하세요" : "저장됨"; // 실제 저장 상태
             double seconds = meta == null ? 0d : meta.LastRunSeconds; // 실제 생존 시간
-            string details = $"생존 시간  {(int)(seconds / 60d):00}:{(int)(seconds % 60d):00}\n처치  {(meta == null ? 0 : meta.Kills)}    정예  {(meta == null ? 0 : meta.Elites)}\n코어  +{(meta == null ? 0 : meta.LastAward)}\n해금  {unlocks}\n{save}"; // 실제 런 성과
+            MetaProgressionService progress = meta?.Service; // 저장된 계정 진행 조회
+            string levelGain = meta != null && meta.LastAccountLevelsGained > 0 ? $" (+{meta.LastAccountLevelsGained:N0})" : string.Empty; // 실제 계정 레벨 증가량
+            string account = progress != null && progress.IsAvailable ? $"\n계정 레벨  {progress.AccountLevel:N0}{levelGain}\n다음 레벨  {progress.AccountScoreProgress:N0} / {progress.AccountScorePerLevel:N0}" : string.Empty; // 계정 레벨과 이월 점수
+            string details = $"생존 시간  {(int)(seconds / 60d):00}:{(int)(seconds % 60d):00}\n처치  {(meta == null ? 0 : meta.Kills)}    정예  {(meta == null ? 0 : meta.Elites)}\n코어  +{(meta == null ? 0 : meta.LastAward)}{account}\n해금  {unlocks}\n{save}"; // 실제 런 성과와 계정 진행
             CharacterData resultCharacter = CharacterRunInitializer.ActiveCharacter != null ? CharacterRunInitializer.ActiveCharacter : CharacterRunInitializer.SelectedCharacter; // 실제 전투 캐릭터 또는 보존된 선택
             bool hasPortrait = resultCharacter != null && resultCharacter.Portrait != null; // 실제 캐릭터 초상화 확인
             if (hasPortrait) // 실제 초상화 표시 가능 확인
@@ -775,7 +778,7 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
             scoreLabel.resizeTextForBestFit = true; // 화면 크기에 맞는 글자 조정
             scoreLabel.resizeTextMinSize = 19; // 상세 점수 최소 글자 크기
             scoreLabel.resizeTextMaxSize = 29; // 상세 점수 최대 글자 크기
-            if (meta != null && meta.ScoreFinalized) // 실제 승리 총점 확인
+            if (meta != null && meta.ScoreFinalized) // 승패와 관계없이 확정 총점 확인
             { // 조건 시작
                 Text totalLabel = Label(panel, "FrontendTotalScore", $"총점  {meta.CurrentScore:N0} / 100,000", new Vector2(370f, -85f), new Vector2(760f, 90f), scoreLabel.fontSize * 2); // 항목 아래 독립 총점 표시
                 totalLabel.alignment = TextAnchor.MiddleLeft; // 점수 항목과 왼쪽 정렬
@@ -794,9 +797,9 @@ namespace ProjectEpsilon.UI // 실제 메뉴 영역
         } // 함수 종료
         private static string FormatScoreDetails(MetaProgressionController meta) // 실제 종료 점수 상세 구성
         { // 함수 시작
-            if (meta == null || !meta.ScoreFinalized) // 승리 점수 미확정 확인
+            if (meta == null || !meta.ScoreFinalized) // 종료 점수 미확정 확인
             { // 조건 시작
-                return "점수 미확정\n최종 보스 처치 후 점수 확정"; // 패배와 포기의 점수 안내
+                return "점수 집계 중"; // 종료 점수 준비 상태 안내
             } // 조건 종료
             string experience = meta.ExperienceScoreTarget > 0 ? $"{meta.TotalExperience:N0} / {meta.ExperienceScoreTarget:N0}" : $"{meta.TotalExperience:N0} · 기준 미정"; // 실제 경험치와 점수 기준
             string normal = meta.NormalKillScoreTarget > 0 ? $"{meta.NormalKills:N0} / {meta.NormalKillScoreTarget:N0}" : $"{meta.NormalKills:N0} · 기준 미정"; // 실제 일반 적과 점수 기준

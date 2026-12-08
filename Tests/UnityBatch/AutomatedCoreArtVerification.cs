@@ -164,7 +164,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             panel.ShowStartingWeapons(new[] { new WeaponRewardCandidate(weapon, 1) }); // 실제 시작 무기 후보 표시
             Transform icon = button == null ? null : button.transform.Find("WeaponArtwork"); // 실제 선택 무기 이미지
             Image image = icon == null ? null : icon.GetComponent<Image>(); // 실제 UI 이미지
-            Require(image != null && icon.gameObject.activeSelf && image.sprite == weapon.Icon && !image.raycastTarget, "Actual weapon selection image was missing or blocked input."); // 실제 선택 아이콘과 입력 확인
+            Require(image != null && icon.gameObject.activeSelf && image.sprite == weapon.Artwork && !image.raycastTarget, "시작 포탑 장착 그림 누락 또는 입력 가림"); // 시작 카드와 장착 그림 일치 확인
             panel.ShowEliteRewards(new[] { "HEAL", "REPAIR", "WEAPON" }, new[] { true, true, true }); // 실제 엘리트 보상 화면 전환
             Require(!icon.gameObject.activeSelf && label.rectTransform.offsetMax == originalOffset, "Actual weapon image or label layout leaked into the elite reward screen."); // 실제 다른 화면 이미지와 문구 복구 확인
             panel.Hide(); // 실제 시험 화면 정리

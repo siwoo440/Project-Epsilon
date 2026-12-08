@@ -122,7 +122,7 @@ namespace ProjectEpsilon.Progression // 영구 성장 영역
         private void RefreshPanel() // 실제 성장 정보와 버튼 갱신
         { // 함수 시작
             MetaProgressionService service = controller.Service; // 실제 저장 서비스
-            coreLabel.text = $"보유 코어  {service.Cores:N0}"; // 실제 보유 재화
+            coreLabel.text = $"계정 레벨  {service.AccountLevel:N0}   ·   보유 코어  {service.Cores:N0}"; // 계정 레벨과 영구 성장 재화
             for (int index = 0; index < nodeButtons.Length; index++) // 실제 열두 노드 순회
             { // 순회 시작
                 MetaNode node = (MetaNode)index; // 실제 성장 노드

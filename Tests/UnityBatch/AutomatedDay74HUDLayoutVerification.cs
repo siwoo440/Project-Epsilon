@@ -1,6 +1,7 @@
 using System; // 예외 처리
 using System.Reflection; // 실제 HUD 필드 조회
 using ProjectEpsilon.Core; // 게임 상태
+using ProjectEpsilon.Player; // 실제 몸통과 피해 처리
 using ProjectEpsilon.UI; // 전투 HUD
 using UnityEditor; // 배치 실행
 using UnityEditor.SceneManagement; // 전투 씬 열기
@@ -77,8 +78,34 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
                 GameObject bar = GameObject.Find(name); // 실제 게이지 배경
                 Require(bar != null && bar.transform.Find("Fill") != null, "HUD 게이지 누락: " + name); // 게이지 구성 확인
             } // 순회 종료
+            hud.SetBodyCount(4, 4, 10); // 몸통 네 칸을 확보한 상태의 체력바 준비
             hud.SetHealth(100, 100, 0); // 실제 체력과 보호막 표시
-            hud.SetBodyCount(3, 3, 20); // 실제 몸통 수 표시
+            Transform healthTrack = GameObject.Find("HealthBar").transform; // 몸통 전체 체력바 배경
+            for (int index = 1; index < 4; index++) // 네 칸 사이 실제 절단선 세 개 확인
+            { // 반복 시작
+                Image divider = healthTrack.Find("BodyHealthDivider_" + index)?.GetComponent<Image>(); // 각 절단 위치의 표시선
+                Require(divider != null && divider.enabled && Mathf.Approximately(divider.rectTransform.anchorMin.x, index / 4f) && !divider.raycastTarget, "네 칸 체력바의 절단선 누락: " + index); // 25·50·75% 실제 절단 위치와 입력 확인
+            } // 반복 종료
+            Require(healthTrack.Find("BodyHealthDivider_4") == null || !healthTrack.Find("BodyHealthDivider_4").GetComponent<Image>().enabled, "네 칸 체력바에 추가 절단선 표시"); // 네 칸에 필요한 경계 개수 확인
+            Image threshold = GameObject.Find("HealthBar").transform.Find("BodyLossThreshold")?.GetComponent<Image>(); // 실제 체력바의 위험 눈금
+            Require(threshold != null && threshold.sprite != null && threshold.sprite.name == "HealthBodyLossThreshold" && Mathf.Approximately(threshold.rectTransform.anchorMin.x, 0.8125f) && !threshold.raycastTarget, "현재 몸통 칸의 위험 눈금 위치 오류"); // 네 번째 칸의 내부 25% 위치 확인
+            Image healthFill = GameObject.Find("HealthBar").transform.Find("Fill").GetComponent<Image>(); // 실제 체력바 채움 이미지
+            Color normalFill = healthFill.color; // 정상 체력 색상 보관
+            Color normalMark = threshold.color; // 정상 상태 눈금 색상 보관
+            hud.SetHealth(26, 100); // 위험 구간 바로 위의 공용 체력
+            Require(healthFill.color == normalFill && threshold.color == normalMark, "위험 구간 위에서 체력바 색상이 변경됐습니다."); // 경계 위 정상 색 확인
+            hud.SetHealth(25, 100, 5); // 보호막을 가진 상태의 위험 경계
+            Require(healthFill.color != normalFill && threshold.color != normalMark, "25% 체력에서 위험 표시가 켜지지 않았습니다."); // 보호막과 별도로 위험 상태 강조 확인
+            Require(Mathf.Approximately(healthFill.rectTransform.anchorMax.x, 0.8125f), "몸통 네 칸 중 네 번째 칸의 채움 비율 오류"); // 공용 체력 25%를 마지막 칸에 표시
+            hud.SetHealth(32, 125, 0); // 최대 체력이 다른 캐릭터의 위험선 위 상태
+            Require(healthFill.color == normalFill && threshold.color == normalMark, "회복된 체력바의 정상 표시가 복원되지 않았습니다."); // 위험 구간 이탈 후 복구 확인
+            hud.SetBodyCount(3, 4, 10); // 몸통 하나를 잃고 성장 최대는 유지한 상태
+            hud.SetHealth(100, 100, 0); // 다음 몸통의 공용 체력 재충전
+            Require(Mathf.Approximately(healthFill.rectTransform.anchorMax.x, 0.75f) && healthTrack.Find("BodyHealthDivider_3").GetComponent<Image>().enabled, "몸통 절단 뒤 마지막 빈 칸 또는 경계 누락"); // 잘린 칸이 비어 있는 상태 확인
+            hud.SetBodyCount(4, 4, 10); // 몸통 복구로 마지막 칸을 다시 획득
+            Require(Mathf.Approximately(healthFill.rectTransform.anchorMax.x, 1f), "몸통 복구 직후 마지막 칸 채움 미반영"); // 체력 갱신 없이 몸통 이벤트의 UI 반영 확인
+            hud.SetHealth(100, 100, 0); // 기존 배치 검증용 체력 복구
+            hud.SetBodyCount(3, 3, 10); // 실제 몸통 수 표시
             hud.SetStamina(67, 100); // 실제 스태미나 표시
             Canvas.ForceUpdateCanvases(); // 실제 글자와 막대 배치 갱신
             Text health = (Text)typeof(HUDController).GetField("healthText", Private).GetValue(hud); // 실제 체력 글자
@@ -106,6 +133,16 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
             hud.SetLevel(1); // 일반 레벨 복귀
             hud.SetExperience(0, 10); // 일반 경험치 복귀
             Require(level.fontSize == 26 && experience.fontSize == 26, "일반 글자 크기 복원 실패"); // 기본 글자 크기 복원 확인
+            SnakeBodyManager bodyManager = UnityEngine.Object.FindFirstObjectByType<SnakeBodyManager>(); // 실제 전투 몸통 관리
+            SnakeHealth snakeHealth = UnityEngine.Object.FindFirstObjectByType<SnakeHealth>(); // 실제 피해와 공용 체력 연결
+            Require(bodyManager != null && snakeHealth != null && bodyManager.CurrentBodyCount == 3 && bodyManager.TryGainBodyFromLevelUp(), "실제 몸통 네 칸 성장 검증 준비 실패"); // 몸통 변경 이벤트로 네 칸 구성
+            snakeHealth.GetComponent<SnakeInvulnerability>()?.ClearInvulnerability(); // 피해 시험용 초기 무적 해제
+            snakeHealth.ShieldController?.Clear(); // 피해를 흡수하는 보호막 제거
+            snakeHealth.ResetHealth(); // 몸통 피해 전 실제 체력 복구
+            int damage = Mathf.CeilToInt(snakeHealth.MaximumHealth / CharacterRunInitializer.DamageReceivedMultiplier) + 1; // 몸통 하나가 잘리고 피해가 다음 칸에 남는 수치
+            Require(snakeHealth.TakeDamage(damage) && bodyManager.CurrentBodyCount == 3 && bodyManager.EarnedBodyCount == 4 && healthFill.rectTransform.anchorMax.x < 0.75f && healthTrack.Find("BodyHealthDivider_3").GetComponent<Image>().enabled, "실제 피해로 잘린 몸통 칸의 체력바가 갱신되지 않았습니다."); // 실제 피해 후 빈 칸과 남은 칸 체력 확인
+            snakeHealth.ResetHealth(); // 남은 몸통 공용 체력 회복
+            Require(bodyManager.TryRepairBody() && bodyManager.CurrentBodyCount == 4 && Mathf.Approximately(healthFill.rectTransform.anchorMax.x, 1f), "실제 몸통 복구 후 체력 칸이 채워지지 않았습니다."); // 실제 복구 이벤트와 전체 체력바 확인
         } // 함수 종료
         private static Vector2 GlyphHeight(Text label) // 실제 보이는 글자 높이 범위
         { // 함수 시작

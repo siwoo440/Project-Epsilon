@@ -11,7 +11,7 @@ namespace ProjectEpsilon.World // 맵 영역
         [SerializeField] private Sprite bossArtwork; // 맵별 보스 원본 이미지
         [SerializeField] private Color bossTint = Color.white; // 임시 보스 구분 색상
         [Range(0, 2)] [SerializeField] private int bossPattern; // 평원·폐허·습지 보스 패턴
-        [Min(1f)] [SerializeField] private float bossHealth = 600f; // 보스 체력 임시값
+        [Min(1f)] [SerializeField] private float bossHealth = 768f; // 맵별 보스 체력 기본값
         [Min(0f)] [SerializeField] private float bossSpeedRatio = 0.75f; // 보스 이동 비율 임시값
         [Min(0.1f)] [SerializeField] private float bossAttackInterval = 2f; // 보스 사격 간격 임시값
         [Range(1, 9)] [SerializeField] private int bossProjectileCount = 3; // 첫 단계 발사 수 임시값
@@ -40,7 +40,7 @@ namespace ProjectEpsilon.World // 맵 영역
         [Min(3f)] [SerializeField] private float safeCorridorWidth = 4f; // 연결된 안전 통로 폭 임시값
         [Min(0f)] [SerializeField] private float playerObstacleClearance = 5.5f; // 플레이어 주변 장애물 보호 거리
         [Min(0f)] [SerializeField] private float worldEventFirstTime = 90f; // 첫 맵 위험 시작 시간 시험값
-        [Min(1f)] [SerializeField] private float worldEventInterval = 30f; // 맵 위험 간격 시험값
+        [Min(1f)] [SerializeField] private float worldEventInterval = 15f; // 맵 위험의 기본 교대 간격
         [Min(0.25f)] [SerializeField] private float worldEventRetryInterval = 3f; // 안전 후보 부재 시 재시도 간격 시험값
         [Min(0.1f)] [SerializeField] private float worldEventWarning = 3f; // 맵 위험 공통 예고 시간 시험값
         [Min(0.1f)] [SerializeField] private float locustSpeed = 12f; // 황충떼 이동 속도 시험값

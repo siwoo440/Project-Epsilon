@@ -15,3 +15,5 @@ MonoBehaviour:
   attractionRange: 2.6
   attractionSpeed: 6
   collectDistance: 0.22
+  fieldDropInterval: 25
+  fieldDropExperience: 10

@@ -1,6 +1,7 @@
 using System.Collections.Generic; // 활성 청크 저장소
 using ProjectEpsilon.Core; // 게임 진행 상태
 using ProjectEpsilon.Player; // 플레이어 위치
+using ProjectEpsilon.Progression; // 기존 경험치 보석과 흡수 설정
 using ProjectEpsilon.UI; // 실제 분리 씬 출격 상태
 using UnityEngine; // 유니티 기능
 
@@ -16,6 +17,8 @@ namespace ProjectEpsilon.World // 맵 영역
         private readonly Dictionary<Vector3Int, float> featureCooldowns = new Dictionary<Vector3Int, float>(); // 청크 재생성 뒤에도 유지할 대기 시간
         private readonly Dictionary<Vector3Int, float> featureSuppression = new Dictionary<Vector3Int, float>(); // 청크 재생성 뒤에도 유지할 비활성 시간
         private SnakeMovement player; // 실제 플레이어 위치
+        private WorldEventController worldEvents; // 정기 보상이 피할 맵 위험
+        private float fieldDropElapsed; // 마지막 필드 보석 이후 전투 경과 시간
         private Vector2Int center; // 현재 중심 청크
         private bool initialized; // 최초 청크 생성 여부
         private PrototypeMapProfile profile; // 현재 런 맵 데이터
@@ -84,9 +87,10 @@ namespace ProjectEpsilon.World // 맵 영역
         private void Start() // 실제 플레이어 위치 연결
         { // 함수 시작
             player = FindFirstObjectByType<SnakeMovement>(); // 실제 플레이어 조회
-            if (GetComponent<WorldEventController>() == null) // 공통 맵 위험 중복 확인
+            worldEvents = GetComponent<WorldEventController>(); // 기존 공통 맵 위험 확인
+            if (worldEvents == null) // 공통 맵 위험 중복 확인
             { // 조건 시작
-                gameObject.AddComponent<WorldEventController>(); // 기존 청크에 공통 위험 연결
+                worldEvents = gameObject.AddComponent<WorldEventController>(); // 기존 청크에 공통 위험 연결
             } // 조건 종료
         } // 함수 종료
         private void Update() // 실제 플레이어 주변 청크 갱신
@@ -96,6 +100,10 @@ namespace ProjectEpsilon.World // 맵 영역
             if (player == null || game == null || !game.IsPlaying && !preparing) // 실제 플레이 또는 시작 카드 상태 확인
             { // 조건 시작
                 return; // 정지 중 청크 갱신 방지
+            } // 조건 종료
+            if (initialized && game.IsPlaying && !game.IsFinalBossPhase) // 청크가 활성화된 일반 전투 시간 확인
+            { // 조건 시작
+                UpdateFieldExperienceDrop(); // 정기 필드 경험치 보석의 시간 갱신
             } // 조건 종료
             Vector3 position = player.transform.position; // 실제 플레이어 위치
             Vector2Int next = new Vector2Int(Mathf.FloorToInt(position.x / ChunkSize), Mathf.FloorToInt(position.y / ChunkSize)); // 음수를 포함한 중심 좌표
@@ -138,6 +146,71 @@ namespace ProjectEpsilon.World // 맵 영역
                 } // 반복 종료
             } // 반복 종료
         } // 함수 종료
+
+        private void UpdateFieldExperienceDrop() // 일반 전투의 정기 경험치 보석 예약
+        { // 함수 시작
+            SnakeExperience receiver = SnakeExperience.Current; // 실제 경험치 수신자
+            ExperiencePickupSettings settings = receiver != null ? receiver.PickupSettings : null; // 현재 전투의 보석 설정
+            float interval = settings != null ? settings.FieldDropInterval : 0f; // 보석을 떨어뜨릴 전투 시간 간격
+            if (interval <= 0f) // 미설정 또는 비활성 확인
+            { // 조건 시작
+                return; // 정기 드롭 없음
+            } // 조건 종료
+            fieldDropElapsed += Time.deltaTime; // 일시정지를 제외한 전투 시간 누적
+            if (fieldDropElapsed < interval || worldEvents != null && (worldEvents.IsWarning || worldEvents.IsActive)) // 예약 시각과 맵 위험 구간 확인
+            { // 조건 시작
+                return; // 예약 시각 또는 위험 종료까지 대기
+            } // 조건 종료
+            bool spawned = TryDropFieldExperience(receiver, settings, interval); // 화면 안 안전한 위치에 기존 보석 생성 시도
+            fieldDropElapsed = spawned ? 0f : Mathf.Max(0f, interval - 2f); // 성공 시 다음 주기, 안전 위치가 없으면 2초 뒤 재시도
+        } // 함수 종료
+
+        private bool TryDropFieldExperience(SnakeExperience receiver, ExperiencePickupSettings settings, float interval) // 진행 방향 주변의 안전한 필드 보석 배치
+        { // 함수 시작
+            Camera camera = Camera.main; // 실제 전투 카메라 확인
+            if (camera == null) // 화면 좌표를 판단할 카메라 확인
+            { // 조건 시작
+                return false; // 카메라 준비 뒤 재시도
+            } // 조건 종료
+            float attraction = settings.AttractionRange * MetaModifiers.PickupRangeMultiplier * player.PickupRangeMultiplier; // 현재 적용 중인 흡수 범위
+            float distance = Mathf.Max(3.5f, attraction + 0.5f); // 떨어지자마자 흡수되지 않는 거리
+            float offsetAngle = Random.Range(-30f, 30f); // 진행 방향을 기준으로 무작위 각도 선택
+            for (int index = 0; index < 8; index++) // 앞쪽부터 다른 방향의 안전 후보 확인
+            { // 반복 시작
+                Vector3 direction = Quaternion.Euler(0f, 0f, offsetAngle + index * 45f) * player.transform.up; // 화면에서 주울 수 있는 방향 후보
+                Vector3 position = player.transform.position + direction * distance; // 현재 머리에서 떨어진 보석 위치
+                Vector3 viewport = camera.WorldToViewportPoint(position); // 실제 전투 화면 안의 후보 좌표
+                if (viewport.z <= 0f || viewport.x < 0.08f || viewport.x > 0.92f || viewport.y < 0.08f || viewport.y > 0.92f) // 화면 바깥과 가장자리 제외
+                { // 조건 시작
+                    continue; // 화면 안의 다음 위치 찾기
+                } // 조건 종료
+                Vector2Int coordinate = new Vector2Int(Mathf.FloorToInt(position.x / ChunkSize), Mathf.FloorToInt(position.y / ChunkSize)); // 보석 후보의 청크 좌표
+                GameObject chunk = GetChunk(coordinate); // 보석을 소유할 활성 청크 확인
+                if (chunk == null || PrototypeSpecialZone.ContainsActiveZone(position) || HasFieldDropObstacle(position)) // 활성 청크와 지형 안전 조건 확인
+                { // 조건 시작
+                    continue; // 특수 지형이나 장애물 위의 후보 제외
+                } // 조건 종료
+                ExperiencePickup pickup = ExperiencePickup.Spawn(position, settings.FieldDropExperience, null, receiver); // 기존 획득·점수·보석 이미지 사용
+                pickup.gameObject.name = $"FieldXP_Gem_{pickup.ExperienceValue}"; // 필드 드롭의 에디터 식별 이름
+                pickup.transform.SetParent(chunk.transform, true); // 청크 이탈 시 필드 보석 정리
+                Destroy(pickup.gameObject, interval * 2f); // 오래 주우지 않은 보석 정리
+                return true; // 정기 드롭 완료
+            } // 반복 종료
+            return false; // 안전한 드롭 위치 부재
+        } // 함수 종료
+
+        private static bool HasFieldDropObstacle(Vector3 position) // 필드 보석 후보 주변의 장애물 검사
+        { // 함수 시작
+            foreach (Collider2D collider in Physics2D.OverlapCircleAll(position, 0.6f)) // 보석과 맞닿는 충돌체 순회
+            { // 반복 시작
+                if (collider.TryGetComponent(out SnakeContactHazard hazard) && hazard.HazardType == SnakeContactHazardType.Obstacle || collider.TryGetComponent<SnakeSegment>(out _)) // 장애물이나 몸통의 자리 확인
+                { // 조건 시작
+                    return true; // 가려지거나 겹치는 후보 제외
+                } // 조건 종료
+            } // 반복 종료
+            return false; // 자리 주변에 장애물과 몸통 없음
+        } // 함수 종료
+
         private void PopulateChunk(Transform chunk) // 맵별 사전 배치 패턴 생성
         { // 함수 시작
             if (profile == null) // 맵 데이터 부재 확인

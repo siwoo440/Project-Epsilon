@@ -162,7 +162,7 @@ namespace ProjectEpsilon.Editor // 배치 시험 영역
         {
             bool isolated = Application.productName == "Project-Epsilon-Day48-Isolated"; // 실제 저장 격리 확인
             MetaProgressionService service = new MetaProgressionService(new PlayerPrefsMetaStorage("ProjectEpsilon.MetaProgress.v1")); // 실제 저장 재로드
-            bool valid = isolated && service.IsAvailable && service.FinishedFirstRun && service.Cores == 7 && service.IsMapUnlocked(1) && !service.IsMapUnlocked(2) && service.IsCharacterUnlocked(0) && service.IsTurretAttributeUnlocked(0); // 실제 프로세스 간 진행 확인
+            bool valid = isolated && service.IsAvailable && service.FinishedFirstRun && service.Cores == 7 + service.AccountLevel - 1 && service.IsMapUnlocked(1) && !service.IsMapUnlocked(2) && service.IsCharacterUnlocked(0) && service.IsTurretAttributeUnlocked(0); // 기존 코어와 계정 레벨 보상의 새 프로세스 복원 확인
             Debug.Log($"[Day48FreshProcessVerification] {(valid ? "PASS" : "FAIL")}: isolated={isolated}, cores={service.Cores}, ruins={service.IsMapUnlocked(1)}."); // 실제 시험 결과
             EditorApplication.Exit(valid ? 0 : 1); // 실제 종료 코드
         }

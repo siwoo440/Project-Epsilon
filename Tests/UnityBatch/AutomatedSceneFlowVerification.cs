@@ -98,6 +98,8 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             MetaProgressionController menuMeta = MetaProgressionController.Instance; // 실제 메뉴 진행 관리자
             typeof(MetaProgressionController).GetProperty("Service").SetValue(menuMeta, new MetaProgressionService(new PlayerPrefsMetaStorage("ProjectEpsilon.MetaProgress.v1"))); // 실제 초기 저장 서비스 재연결
             Require(SceneManager.GetActiveScene().path == SceneFrontendContext.MainMenuPath && Button("FrontendStartButton") != null, "Main menu did not initialize."); // 실제 메인 메뉴 확인
+            Text menuTitle = GameObject.Find("FrontendTitle")?.GetComponent<Text>(); // 실제 메인 메뉴 제목
+            Require(menuTitle != null && menuTitle.text == "뱀 서바이벌", "메인 메뉴 제목이 뱀 서바이벌과 일치하지 않습니다."); // 게임 표시 이름 검증
             CanvasScaler menuScaler = GameObject.Find("RunFrontendCanvas")?.GetComponent<CanvasScaler>(); // 분리된 메인 메뉴의 배율 설정
             Require(menuScaler != null && menuScaler.referenceResolution == new Vector2(1920f, 1080f) && menuScaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand, "Menu canvas can crop fixed-position controls."); // 메뉴 기준 해상도와 잘림 방지 검증
             VerifyPersonalBests(); // 최고점 저장 규칙 확인
@@ -180,11 +182,17 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             SceneFlowMemoryStorage storage = new SceneFlowMemoryStorage(); // 실제 저장 실패 시험 저장소
             MetaProgressionService service = new MetaProgressionService(storage); // 실제 임시 저장 서비스
             typeof(MetaProgressionController).GetProperty("Service").SetValue(meta, service); // 실제 시험 저장소 교체
+            SnakeExperience.Current.Configure(1000000, 1f); // 점수 검증 동안 전투 레벨업 대기 방지
+            SnakeExperience.Current.AddExperience(510); // 보스 처치 전 계정 레벨 기준을 넘는 경험치 점수
+            int abandonedScore = meta.CurrentScore; // 포기 직전 현재 점수 보관
+            Require(abandonedScore >= 5100 && meta.ExperienceScore > 0, "경험치 획득 직후 현재 점수 갱신 실패"); // 실제 플레이 중 점수 확인
             storage.FailWrite = true; // 실제 저장 실패 재현
             GameManager.Instance.AbandonRun(); // 실제 런 포기와 성과 저장
             yield return null; // 실제 결과 씬 전환 대기
             yield return null; // 실제 결과 화면 생성 대기
             Require(SceneManager.GetActiveScene().path == SceneFrontendContext.ResultsPath && meta.HasPendingSave && Button("FrontendRetryButton") != null, "Results or failed save state was lost."); // 실제 결과와 저장 실패 보존 확인
+            Text abandonedTotal = GameObject.Find("FrontendTotalScore")?.GetComponent<Text>(); // 실제 패배 결과 씬의 총점
+            Require(meta.ScoreFinalized && meta.CurrentScore == abandonedScore && meta.BossScore == 0 && abandonedTotal != null && abandonedTotal.text.Contains(abandonedScore.ToString("N0")) && service.AccountLevel == 1 && service.Cores == 0, "패배 총점 또는 저장 실패 시 계정 진행 상태 오류"); // 패배 총점은 표시하고 코어는 저장 성공까지 대기
             Button("FrontendRetryButton").onClick.Invoke(); // 실제 저장 실패 중 재도전
             yield return null; // 실제 실패 처리 대기
             Require(SceneManager.GetActiveScene().path == SceneFrontendContext.ResultsPath && meta.HasPendingSave, "Failed save did not block retry."); // 실제 저장 실패의 이동 차단 확인
@@ -196,6 +204,8 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
                 yield return null; // 실제 새 전투 씬 초기화 대기
             } // 반복 종료
             Require(SceneManager.GetActiveScene().path == SceneFrontendContext.GamePath && FindFirstObjectByType<StartingWeaponSelection>() != null && FindFirstObjectByType<StartingWeaponSelection>().IsSelecting && storage.Content != null, "Retry did not save and return to turret selection."); // 실제 저장 후 맵의 포탑 재선택 확인
+            var restoredAccount = new MetaProgressionService(storage); // 재시도에서 확정된 계정 재로드
+            Require(restoredAccount.AccountLevel == 1 + abandonedScore / restoredAccount.AccountScorePerLevel && restoredAccount.AccountScoreProgress == abandonedScore % restoredAccount.AccountScorePerLevel && restoredAccount.GetPersonalBest(targetMap, selected.Id) == abandonedScore && restoredAccount.Cores == restoredAccount.AccountLevel - 1, "저장 재시도 후 패배 점수와 코어 불일치"); // 스코어와 레벨 보상 및 최고점의 동시 저장 확인
             StartingWeaponBatchHelper.HandleStartingSelection(1); // 실제 같은 포탑 재도전
             for (int frame = 0; frame < 120 && (GameManager.Instance == null || !GameManager.Instance.IsPlaying); frame++) // 실제 재도전 시작 대기
             {
@@ -230,7 +240,7 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
             var service = new MetaProgressionService(storage); // 실제 진행 저장 서비스
             Require(service.TryCompleteRun("first", 1200d, 100, 4, true, 0, "heavy", 70000), "Initial best was not stored."); // 첫 승리 최고점 기록
             Require(service.TryCompleteRun("lower", 1200d, 100, 4, true, 0, "heavy", 60000), "Lower score run was not saved."); // 낮은 점수의 런은 별도 저장
-            Require(service.TryCompleteRun("loss", 100d, 0, 0, false, 0, "heavy", 90000), "Defeat run was not saved."); // 패배 기록의 점수 제외
+            Require(service.TryCompleteRun("loss", 100d, 0, 0, false, 0, "heavy", 55000), "Defeat run was not saved."); // 기존 최고점보다 낮은 패배 기록 저장
             Require(service.TryCompleteRun("other", 1200d, 100, 4, true, 1, "heavy", 71000), "Second map score was not stored."); // 다른 맵 점수 독립 저장
             Require(service.TryCompleteRun("mobile", 1200d, 100, 4, true, 0, "mobile", 72000), "Second character score was not stored."); // 다른 캐릭터 점수 독립 저장
             storage.FailWrite = true; // 저장 실패 조건 준비
@@ -244,6 +254,8 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
         private static void VerifyTurretCatalog() // 메뉴의 포탑 목록과 상세 확인
         { // 함수 시작
             Button("FrontendTurretCatalogButton").onClick.Invoke(); // 실제 포탑 도감 열기
+            RunFrontendController frontend = RunFrontendController.Instance; // 실제 도감 화면 관리자
+            var selectedWeapon = typeof(RunFrontendController).GetField("catalogWeapon", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); // 도감 선택 포탑 필드
             for (int index = 0; index < 8; index++) // 모든 속성 탭 확인
             { // 반복 시작
                 Button tab = Button("FrontendCatalogAttribute" + index); // 현재 속성 탭 조회
@@ -263,6 +275,9 @@ namespace ProjectEpsilon.Editor // 실제 배치 시험 영역
                     } // 조건 종료
                     Text effects = GameObject.Find("FrontendCatalogEffects")?.GetComponent<Text>(); // 실제 등급 표시 확인
                     Require(effects != null && effects.text.Contains("★3") && effects.text.Contains("★5"), "Catalog grade details missing."); // 모든 포탑의 등급 상세 확인
+                    WeaponData weapon = selectedWeapon?.GetValue(frontend) as WeaponData; // 현재 도감의 선택 포탑
+                    Image artwork = GameObject.Find("FrontendCatalogIcon")?.GetComponent<Image>(); // 현재 도감의 포탑 그림
+                    Require(weapon != null && weapon.Artwork != null && artwork != null && artwork.sprite == weapon.Artwork, "도감 그림과 장착 그림 불일치"); // 도감과 전투의 공용 그림 확인
                 } // 반복 종료
             } // 반복 종료
             Button("FrontendCatalogBack").onClick.Invoke(); // 실제 메인 메뉴 복귀

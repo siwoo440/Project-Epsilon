@@ -11,7 +11,16 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
         [SerializeField] private Text experienceText; // 필드·문구 설정
         [SerializeField] private Text levelText; // 필드·문구 설정
         [SerializeField] private Text staminaText; // 필드·문구 설정
+        private const float BodyLossWarningRatio = 0.25f; // 몸통 손실 위험을 알리는 공용 체력 비율
+        private static readonly Color FullHealthFill = new Color(0.85f, 0.16f, 0.16f, 1f); // 정상 체력바의 빨간색
+        private static readonly Color CriticalHealthFill = new Color(1f, 0.48f, 0.12f, 1f); // 위험 체력바의 주황색
+        private readonly Image[] bodyHealthDividers = new Image[SnakeBodyManager.AbsoluteMaximumBodyCount - 1]; // 몸통 칸 사이의 실제 절단선
+        private int currentBodyHealth; // 피해를 받고 있는 몸통의 공용 체력
+        private int maximumBodyHealth; // 각 몸통 칸의 공용 체력 최대치
+        private int healthBodyCount = 1; // 현재 남은 몸통 칸 수
+        private int healthBodyCapacity = 1; // 성장으로 확보한 전체 체력바 칸 수
         private RectTransform healthFill; // 체력 막대 채움 영역
+        private Image bodyLossThreshold; // 체력바에 표시할 위험 눈금
         private RectTransform experienceFill; // 경험치 막대 채움 영역
         private RectTransform staminaFill; // 스태미나 막대 채움 영역
         private Text sizedLevelText; // 글자 크기 기준 레벨 표시
@@ -124,8 +133,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
 
         public void SetHealth(int current, int maximum) // 설정·체력 기능 선언
         { // 함수 시작
-            SetBar(healthText, ref healthFill, "HealthBar", current, maximum, new Color(0.85f, 0.16f, 0.16f, 1f), -5f); // 실제 체력 글자 아래 막대 갱신
-            PlaceBodyBelowHealth(); // 실제 체력 막대와 몸통 글자 간격
+            SetHealthBar(current, maximum); // 공용 체력과 위험 눈금 갱신
             if (healthText != null) // 체력·문구 조건 확인
             { // 조건 시작
                 healthText.text = HUDTextFormatter.FormatHealth(current, maximum); // 체력·문구 값 설정
@@ -134,16 +142,81 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
 
         public void SetHealth(int current, int maximum, int shield) // 보호막 포함 체력 표시
         { // 함수 시작
-            SetBar(healthText, ref healthFill, "HealthBar", current, maximum, new Color(0.85f, 0.16f, 0.16f, 1f), -5f); // 실제 체력 글자 아래 막대 갱신
-            PlaceBodyBelowHealth(); // 실제 체력 막대와 몸통 글자 간격
+            SetHealthBar(current, maximum); // 공용 체력과 위험 눈금 갱신
             if (healthText != null) // 체력 Text 확인
             { // 조건 시작
                 healthText.text = HUDTextFormatter.FormatHealth(current, maximum, shield); // 체력과 보호막 갱신
             } // 조건 종료
         } // 함수 종료
 
+        private void SetHealthBar(int current, int maximum) // 공용 체력바와 몸통 손실 위험 표시
+        { // 함수 시작
+            currentBodyHealth = current; // 최신 공용 체력 기억
+            maximumBodyHealth = maximum; // 최신 공용 체력 최대치 기억
+            RefreshHealthBar(); // 현재 몸통 칸에 공용 체력 반영
+        } // 함수 종료
+
+        private void RefreshHealthBar() // 남은 몸통과 공용 체력의 합을 칸으로 표시
+        { // 함수 시작
+            float currentBodyRatio = BarRatio(currentBodyHealth, maximumBodyHealth); // 피해를 받고 있는 몸통 칸의 남은 비율
+            float totalRatio = healthBodyCount > 0 ? (healthBodyCount - 1 + currentBodyRatio) / healthBodyCapacity : 0f; // 가득 찬 나머지 칸과 현재 칸의 전체 체력
+            bool critical = healthBodyCount > 0 && currentBodyRatio <= BodyLossWarningRatio; // 현재 몸통 칸의 위험 기준
+            Color color = critical ? CriticalHealthFill : FullHealthFill; // 공용 체력 위험 여부에 따른 색
+            SetBar(healthText, ref healthFill, "HealthBar", totalRatio, color, -5f); // 성장 최대 몸통을 기준으로 체력 채움 표시
+            PlaceBodyBelowHealth(); // 체력바 아래쪽 몸통 표시 간격
+            if (healthFill == null || healthFill.parent == null) // 체력바 초기화 여부 확인
+            { // 조건 시작
+                return; // 체력바 준비까지 눈금 표시 보류
+            } // 조건 종료
+            for (int index = 0; index < bodyHealthDividers.Length; index++) // 절대 몸통 상한 이하의 경계 표시 갱신
+            { // 반복 시작
+                bool visible = index + 1 < healthBodyCapacity; // 성장으로 확보한 몸통 칸 사이의 경계 확인
+                Image divider = bodyHealthDividers[index]; // 기존 절단선 재사용
+                if (visible && (divider == null || divider.transform.parent != healthFill.parent)) // 현재 체력바의 새 경계가 필요한지 확인
+                { // 조건 시작
+                    divider = CreateHealthMarker($"BodyHealthDivider_{index + 1}", new Vector2(2.5f, 12f)); // 몸통 절단의 밝은 세로 경계 생성
+                    divider.color = new Color(0.96f, 0.92f, 0.82f, 0.9f); // 남은 칸과 빈 칸에서 모두 읽히는 경계색
+                    bodyHealthDividers[index] = divider; // 다음 체력 갱신에 사용할 경계 보관
+                } // 조건 종료
+                if (divider != null) // 생성된 경계가 있는지 확인
+                { // 조건 시작
+                    divider.enabled = visible; // 현재 성장 상한 안의 절단선만 표시
+                    divider.rectTransform.anchorMin = divider.rectTransform.anchorMax = new Vector2((index + 1f) / healthBodyCapacity, 0.5f); // 각 몸통의 실제 체력 소진 지점
+                } // 조건 종료
+            } // 반복 종료
+            if (bodyLossThreshold == null || bodyLossThreshold.transform.parent != healthFill.parent) // 현재 체력바의 눈금 연결 확인
+            { // 조건 시작
+                bodyLossThreshold = CreateHealthMarker("BodyLossThreshold", new Vector2(36f, 16f)); // 현재 몸통 칸의 호박색 위험 눈금 생성
+                bodyLossThreshold.sprite = Resources.Load<Sprite>("UI/HealthBodyLossThreshold"); // 생성한 호박색 눈금 스프라이트
+            } // 조건 종료
+            float warningPosition = (Mathf.Max(0, healthBodyCount - 1) + BodyLossWarningRatio) / healthBodyCapacity; // 현재 몸통 칸 안의 위험 위치
+            bodyLossThreshold.rectTransform.anchorMin = bodyLossThreshold.rectTransform.anchorMax = new Vector2(warningPosition, 0.5f); // 현재 몸통이 바뀔 때 위험 눈금 이동
+            bodyLossThreshold.enabled = critical && maximumBodyHealth > 0 && bodyLossThreshold.sprite != null; // 낮은 공용 체력 상태에서만 위험 눈금 표시
+            bodyLossThreshold.color = critical ? Color.white : new Color(0.86f, 0.82f, 0.76f, 0.9f); // 위험 상태에서 눈금 밝기 강조
+        } // 함수 종료
+
+        private Image CreateHealthMarker(string name, Vector2 size) // 체력바 채움 위의 세로 표시선 구성
+        { // 함수 시작
+            GameObject marker = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)); // 표시선 오브젝트 생성
+            RectTransform rect = (RectTransform)marker.transform; // 세로 표시선의 배치 영역
+            rect.SetParent(healthFill.parent, false); // 같은 체력바 배경 아래 연결
+            rect.anchoredPosition = Vector2.zero; // 기준점 기준 가로와 세로 여백 제거
+            rect.sizeDelta = size; // 지정한 표시선 크기 적용
+            Image image = marker.GetComponent<Image>(); // 표시선 이미지 조회
+            image.raycastTarget = false; // 체력바가 입력을 가리지 않도록 설정
+            return image; // 생성한 표시선 반환
+        } // 함수 종료
+
+        private void SetHealthBodyCount(int current, int earned) // 현재 몸통과 성장 최대를 체력바에 동기화
+        { // 함수 시작
+            healthBodyCapacity = Mathf.Clamp(Mathf.Max(current, earned), 1, SnakeBodyManager.AbsoluteMaximumBodyCount); // 유지할 몸통 체력 칸 수
+            healthBodyCount = Mathf.Clamp(current, 0, healthBodyCapacity); // 실제 남은 몸통 수
+            RefreshHealthBar(); // 몸통 성장과 손실 직후 체력바 갱신
+        } // 함수 종료
+
         public void SetBodyCount(int current, int maximum) // 설정·몸통 기능 선언
         { // 함수 시작
+            SetHealthBodyCount(current, current); // 성장 정보가 없는 호출의 현재 몸통 칸 적용
             if (bodyCountText != null) // 몸통·개수 조건 확인
             { // 조건 시작
                 bodyCountText.text = HUDTextFormatter.FormatBodyCount(current, maximum); // 몸통·개수 값 설정
@@ -153,6 +226,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
 
         public void SetBodyCount(int current, int earned, int maximum) // 몸통 현재 수와 두 상한 갱신
         { // 함수 시작
+            SetHealthBodyCount(current, earned); // 현재 몸통과 이전에 확보한 빈 칸 표시
             if (bodyCountText != null) // 몸통 텍스트 연결 확인
             { // 조건 시작
                 bodyCountText.text = HUDTextFormatter.FormatBodyCount(current, earned, maximum); // 몸통 상태 표시
@@ -162,7 +236,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
 
         public void SetExperience(int current, int required) // 설정·경험치 기능 선언
         { // 함수 시작
-            SetBar(experienceText, ref experienceFill, "ExperienceBar", current, required, new Color(0.2f, 0.65f, 1f, 1f)); // 실제 경험치 막대 갱신
+            SetBar(experienceText, ref experienceFill, "ExperienceBar", BarRatio(current, required), new Color(0.2f, 0.65f, 1f, 1f)); // 실제 경험치 막대 갱신
             if (experienceText != null) // 경험치·문구 조건 확인
             { // 조건 시작
                 experienceText.text = HUDTextFormatter.FormatExperience(current, required); // 경험치·문구 값 설정
@@ -181,7 +255,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
 
         public void SetStamina(int current, int maximum) // 설정·스태미나 기능 선언
         { // 함수 시작
-            SetBar(staminaText, ref staminaFill, "StaminaBar", current, maximum, new Color(0.25f, 0.85f, 0.35f, 1f), -5f); // 실제 스태미나 글자 아래 막대 갱신
+            SetBar(staminaText, ref staminaFill, "StaminaBar", BarRatio(current, maximum), new Color(0.25f, 0.85f, 0.35f, 1f), -5f); // 실제 스태미나 글자 아래 막대 갱신
             if (staminaText != null) // 스태미나·문구 조건 확인
             { // 조건 시작
                 staminaText.alignment = TextAnchor.UpperLeft; // 실제 막대 위쪽 글자 정렬
@@ -261,7 +335,12 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
             } // 반복 종료
         } // 함수 종료
 
-        private static void SetBar(Text label, ref RectTransform fill, string name, int current, int maximum, Color color, float verticalOffset = 0f) // 실제 HUD 막대 구성과 비율 갱신
+        private static float BarRatio(int current, int maximum) // 남은 양을 안전한 막대 비율로 변환
+        { // 함수 시작
+            return maximum > 0 ? Mathf.Clamp01((float)current / maximum) : 0f; // 최대값이 있는 경우에만 비율 계산
+        } // 함수 종료
+
+        private static void SetBar(Text label, ref RectTransform fill, string name, float ratio, Color color, float verticalOffset = 0f) // 실제 HUD 막대 구성과 비율 갱신
         { // 함수 시작
             if (!Application.isPlaying || label == null) // 실제 실행과 글자 연결 확인
             { // 조건 시작
@@ -297,7 +376,6 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
                 fill.offsetMin = new Vector2(1f, 1f); // 배경 안쪽 여백
                 fill.offsetMax = new Vector2(-1f, -1f); // 배경 안쪽 여백
                 Image fillImage = foreground.GetComponent<Image>(); // 실제 채움 이미지
-                fillImage.color = color; // 체력 또는 경험치 색상
                 fillImage.raycastTarget = false; // UI 입력 차단 방지
             } // 조건 종료
             RectTransform existingFrame = fill.parent as RectTransform; // 실제 생성된 막대 배경
@@ -305,7 +383,7 @@ namespace ProjectEpsilon.UI // 프로젝트 기능 영역
             { // 조건 시작
                 existingFrame.anchoredPosition = new Vector2(0f, verticalOffset); // 실제 글자 아래 간격 유지
             } // 조건 종료
-            float ratio = maximum > 0 ? Mathf.Clamp01((float)current / maximum) : 0f; // 안전한 현재 비율
+            fill.GetComponent<Image>().color = color; // 현재 게이지 색 반영
             fill.anchorMax = new Vector2(ratio, 1f); // 실제 채움 너비 갱신
             fill.gameObject.SetActive(ratio > 0f); // 빈 막대 채움 숨김
         } // 함수 종료
